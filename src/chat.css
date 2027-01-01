@@ -628,3 +628,52 @@ dialog.talk {
     font-size: 14px;
   }
 }
+.idea-list {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+.idea-title {
+  color: #655950;
+  font-size: 13px;
+  font-weight: 600;
+}
+.idea-list a {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 18px;
+  gap: 10px;
+  align-items: center;
+  padding: 11px 0;
+  color: #145c4c;
+  text-decoration: none;
+}
+.idea-list a + a {
+  border-top: 1px solid var(--line);
+}
+.idea-list a:hover b,
+.idea-list a:focus-visible b {
+  text-decoration: underline;
+}
+.idea-number {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  background: #ebf6ef;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 13px;
+}
+.idea-list small,
+.idea-list p {
+  display: block;
+  font-size: 13px;
+  line-height: 1.45;
+  margin: 2px 0 0;
+  color: #655950;
+}
+.idea-list p {
+  font-size: 12px;
+}

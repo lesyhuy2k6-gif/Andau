@@ -332,25 +332,27 @@ export default function Chat({
       }
     }
   }
-  const follow = last?.choosePlace
-    ? ['Bắt đầu lại']
-    : last?.reports?.length
-      ? ['Quán khác', 'Tất cả các món', 'Bắt đầu lại']
-      : last?.empty && last.context.park
-        ? ['Không cần chỗ để xe', 'Mở rộng 5 km']
-        : last?.empty
-          ? [
-              ...(radius < 20 ? ['Mở rộng ' + (radius < 5 ? 5 : 20) + ' km'] : []),
-              'Tất cả các món',
-              ...(last.context.max ? ['Bỏ giới hạn giá'] : []),
-              ...(last.context.requireOpen || last.context.hour != null ? ['Bỏ lọc giờ'] : []),
-              ...(last.context.activeOnly ? ['Bỏ lọc hoạt động'] : []),
-            ]
-          : last?.items.length
-            ? last.items[0].id === 11
-              ? ['Quán khác', 'Gần nhất', 'Chỉ đường']
-              : ['Cà phê gần quán', 'Đổi món', 'Gần nhất', 'Rẻ hơn']
-            : prompts.map((p) => p[1])
+  const follow = last?.ideas?.length
+    ? ['Gợi ý món khác', 'Tìm quán hải sản', 'Tất cả các món']
+    : last?.choosePlace
+      ? ['Bắt đầu lại']
+      : last?.reports?.length
+        ? ['Quán khác', 'Tất cả các món', 'Bắt đầu lại']
+        : last?.empty && last.context.park
+          ? ['Không cần chỗ để xe', 'Mở rộng 5 km']
+          : last?.empty
+            ? [
+                ...(radius < 20 ? ['Mở rộng ' + (radius < 5 ? 5 : 20) + ' km'] : []),
+                'Tất cả các món',
+                ...(last.context.max ? ['Bỏ giới hạn giá'] : []),
+                ...(last.context.requireOpen || last.context.hour != null ? ['Bỏ lọc giờ'] : []),
+                ...(last.context.activeOnly ? ['Bỏ lọc hoạt động'] : []),
+              ]
+            : last?.items.length
+              ? last.items[0].id === 11
+                ? ['Quán khác', 'Gần nhất', 'Chỉ đường']
+                : ['Cà phê gần quán', 'Đổi món', 'Gần nhất', 'Rẻ hơn']
+              : prompts.map((p) => p[1])
   function readAloud(t) {
     const synth = window.speechSynthesis
     if (synth.speaking) {
@@ -359,6 +361,14 @@ export default function Chat({
     }
     const content =
       t.reply +
+      (t.ideas?.length > 1
+        ? ' Bạn cũng có thể thử ' +
+          t.ideas
+            .slice(1)
+            .map((d) => d.name)
+            .join(' hoặc ') +
+          '.'
+        : '') +
       ' ' +
       t.items.map((f) => f.shop + ', khoảng ' + Math.round(f.d * 1000) + ' mét').join('. ')
     const utterance = new SpeechSynthesisUtterance(content)
@@ -475,6 +485,28 @@ export default function Chat({
                       {t.reply}
                       {t.tags?.length > 0 && <div className="talk-tags">{t.tags.join(' · ')}</div>}
                     </div>
+                    {t.ideas?.length > 0 && (
+                      <div className="idea-list">
+                        <div className="idea-title">Tìm món trên Google Maps</div>
+                        {t.ideas.map((dish, n) => (
+                          <a
+                            key={dish.key}
+                            href={searchNearby(dish.name, t.center)}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={'Tìm ' + dish.name + ' trên Google Maps'}
+                          >
+                            <span className="idea-number">{n + 1}</span>
+                            <span>
+                              <b>{dish.name}</b>
+                              {n > 0 && <small>{dish.detail}</small>}
+                            </span>
+                            <MapPin size={17} aria-hidden="true" />
+                          </a>
+                        ))}
+                        <p>Đây là gợi ý món ăn. Thực đơn tùy từng quán.</p>
+                      </div>
+                    )}
                     {t.choosePlace && (
                       <button className="spot-pick" onClick={() => show('location')}>
                         <MapPin size={16} />

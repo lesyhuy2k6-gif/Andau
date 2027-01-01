@@ -35,6 +35,8 @@ Những lần sau chỉ cần mở lại `Mo-AnDau.cmd`. Tệp kiểm tra `packa
 
 ### Những việc nên thử
 
+Trong **Hỏi AI**, thử “Tôi muốn ăn món gì đó hải sản”. Bạn có thể chọn một món để tìm trên Google Maps, hỏi tiếp “Món thứ hai có gì?”, “Không ăn tôm” hoặc chọn **Gợi ý món khác**. Chọn **Tìm quán hải sản** để tra địa chỉ quanh mốc hiện tại. Các gợi ý món ăn dựa trên cách chế biến thường gặp. Hãy kiểm tra thực đơn, giá và thành phần với quán, đặc biệt khi có dị ứng.
+
 1. **Hẹn ở giữa** trên trang chủ. Chọn từ hai đến bốn mốc và phương tiện. Thử người thứ nhất đi xe máy từ Bảo tàng Hà Tĩnh, người thứ hai đi bộ từ Sân vận động Hà Tĩnh. Chế độ Công bằng giảm thời gian của người đi lâu nhất. Chế độ Tổng thời gian ưu tiên tổng số phút thấp nhất. Giá thấp so theo giá cao nhất một phần. Có thể giới hạn thời gian, giá, mục đích và tình trạng trong giờ mở cửa. Tính trên toàn khu vực theo khẩu vị hiện tại, không giới hạn ở bán kính trang chủ.
 2. Chọn một trong ba quán để xem các tuyến, dự trù và sơ đồ. Mở **Bình chọn trên máy này** rồi chuyền điện thoại cho nhóm. Mỗi người một phiếu, có thể sửa hoặc bỏ chọn. Khi bằng phiếu, nhóm tự quyết. Đổi thành viên, đổi danh sách quán hoặc đóng công cụ sẽ đặt lại phiếu. Không có đồng bộ giữa điện thoại. Phiếu và mốc bạn bè không lưu vào sổ tay. Liên kết Maps cá nhân gửi mốc tương ứng và quán cho Google. Lời rủ không kèm các mốc xuất phát.
 3. Mở chi tiết một quán → **Chấm sao & ghi chú**. Lưu nhận xét riêng hoặc chạm sao lần nữa để bỏ. **Quán tương tự** tìm quán khác gần mốc bạn đang khám phá. **Gợi ý theo gu** học từ lượt lưu, check-in và đánh giá trên máy. Đổi giới hạn giá, loại quán hoặc bán kính ngay trong cửa sổ.

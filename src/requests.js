@@ -1,11 +1,13 @@
 // A recipe lists possible allergens. Only the actual dish or venue label is positive evidence.
 import { normalize, distance, inquiries } from './data.js'
+import { ideaNames } from './dishIdeas.js'
 const words = (s) =>
   normalize(s)
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
 const contains = (s, t) => (' ' + s + ' ').includes(' ' + t + ' ')
 const requests = [
+  ...ideaNames,
   'bún đậu mắm tôm',
   'bún đậu',
   'bún hải sản',

@@ -53,6 +53,31 @@ try {
     }
     await p.goto('https://andau.test/')
     await click('.ask-ai')
+    await click('.talk-area button')
+    await p
+      .locator('dialog.location button')
+      .filter({ hasText: 'Vincom Plaza Hà Tĩnh' })
+      .first()
+      .click()
+    await send('tôi muốn ăn món gì đó hải sản')
+    assert.match(await last.locator('.bot-text').innerText(), /mực hấp gừng/i)
+    assert.equal(await last.locator('.inquiry, a[href^="tel:"]').count(), 0)
+    const ideas = last.locator('.idea-list a')
+    assert.equal(await ideas.count(), 3)
+    assert.match(
+      new URL(await ideas.nth(1).getAttribute('href')).searchParams.get('query'),
+      /Bún hải sản gần Vincom Plaza Hà Tĩnh/,
+    )
+    await shot('seafood')
+    await send('món thứ hai ăn ở đâu')
+    assert.match(await last.locator('.chat-map').innerText(), /bún hải sản/i)
+    await click('.talk-head button')
+    await send('goi y mon hai san')
+    await p.getByRole('button', { name: 'Gợi ý món khác', exact: true }).click()
+    await last.getByText('Lẩu hải sản', { exact: true }).waitFor()
+    await p.getByRole('button', { name: 'Tìm quán hải sản', exact: true }).click()
+    await last.locator('.inquiry').waitFor()
+    await click('.talk-head button')
     const q = 'tìm món ăn có mực gần chợ hà tĩnh'
     await send(q)
     assert.ok((await last.innerText()).includes('140 Hàm Nghi'))

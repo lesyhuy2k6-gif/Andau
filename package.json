@@ -9,7 +9,7 @@
     "test:pages": "npm run build:pages && node test-offline.mjs --pages",
     "preview": "vite preview",
     "test": "node test.mjs",
-    "package": "npm run build && node package-site.mjs && node test-server.mjs && node test-links.mjs && node test-group.mjs && node test-v7.mjs && node test-accuracy.mjs",
+    "package": "npm run build && node package-site.mjs && node test-server.mjs && node test-links.mjs && node test-group.mjs && node test-v7.mjs && node test-accuracy.mjs && node test-dish-ideas.mjs",
     "offline": "node standalone.mjs && node test-local.mjs",
     "start": "node start.mjs",
     "html": "node standalone.mjs",

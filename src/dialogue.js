@@ -1,3 +1,4 @@
+import { dishIdeas } from './dishIdeas.js'
 import { explicitFood, directMatch, foodText, askFirst, reportIntent } from './requests.js'
 import { checked, parking, openNow, schedule, live, travelMinutes } from './facts.js'
 import {
@@ -100,11 +101,13 @@ export function suggest(text, context, place, radius, prefs) {
     .replace(/\b(?:cho xin|xin|cho minh|cho toi) so (?:cua )?quan\b/g, 'sdt quan')
     .replace(/\bsdt (?:cua |lien he )/g, 'sdt ')
     .replace(/\b(cafe|coffee|ca fe)\b/g, 'ca phe')
+    .replace(/\b(seafood|do bien|hai san tuoi song)\b/g, 'hai san')
     .replace(/\bmy quang\b/g, 'mi quang')
     .replace(/\bbanh my\b/g, 'banh mi')
+    .replace(/\b(?:ko|k) (?:muon |thich )?an\b/g, 'khong an')
     .replace(/\b(doi quan|cho quan khac|tim quan khac)\b/g, 'quan khac')
     .replace(
-      /\b(khong the an|khong an duoc|khong thich an|khong thich|ko an|k an|di ung voi|khong dung)\b/g,
+      /\b(khong muon an|khong the an|khong an duoc|khong thich an|khong thich|ko an|k an|di ung voi|khong dung)\b/g,
       'khong an',
     )
     .replace(/\b(khong an|kieng|tranh|di ung) (?:cac mon |mon |do an )?(?:co |chua )?/g, '$1 ')
@@ -265,6 +268,7 @@ export function suggest(text, context, place, radius, prefs) {
     .replace(/\b(sai gon|tp hcm|tphcm|ho chi minh)\b/g, ' ')
   const previous = prior
   const ordinal = s
+    .replace(/\bhai san\b/g, 'seafood')
     .replace(/\b[1-3] (nguoi|dua|khach|ban|km|m)\b/g, '')
     .match(
       /(?:\b(?:thu|so|mon|quan|cai|lua chon) |^)(dau tien|dau|nhat|mot|hai|ba|[1-3])(?:$| (?!km|m |nghin|ngan))/,
@@ -286,8 +290,14 @@ export function suggest(text, context, place, radius, prefs) {
       { blocked: true, empty: true, context: { ...context, items: [], leads: [] } },
     )
   const parse = interpret(clause)
-  const explicit = explicitFood(
-    parse.remaining.replace(/\b(?:dia chi|gia|ten|thoi gian|lich|vi tri|so dien thoai) cua\b/g, ''),
+  // “của” (possessive) must not be read as “cua” (crab) after accent folding.
+  const foodQuery =
+    /(?:^|[^\p{L}])của(?=$|[^\p{L}])/iu.test(text) &&
+    !/(?:^|[^\p{L}])cua(?=$|[^\p{L}])/iu.test(text)
+      ? parse.remaining.replace(/\bcua\b/g, ' ')
+      : parse.remaining
+  let explicit = explicitFood(
+    foodQuery.replace(/\b(?:dia chi|gia|ten|thoi gian|lich|vi tri|so dien thoai) cua\b/g, ''),
   )
   if (
     /\b(di ung|khong an|tranh|kieng) (?:voi )?(?:oc|cua|gluten|hau|so|ngheu|ghe|hanh tay|toi|rau mui)\b/.test(
@@ -324,6 +334,8 @@ export function suggest(text, context, place, radius, prefs) {
     accepts(f, plan)
   const next = {
     ...context,
+    ideas: undefined,
+    seenIdeas: undefined,
     avoid,
     veg,
     max,
@@ -336,21 +348,27 @@ export function suggest(text, context, place, radius, prefs) {
     hour,
   }
   if (/^(so sanh( cac quan| gia| cac mon)?|quan nao dang chon|soan loi hoi quan)$/.test(s)) {
-    const items = previous.filter(f => f.city === center.city && f.d <= range && allowed(f))
+    const items = previous.filter((f) => f.city === center.city && f.d <= range && allowed(f))
     if (!items.length) return out('Bạn hãy tìm món trước để mình có danh sách quán phù hợp nhé.')
-    const near = items.reduce((a,b) => a.d <= b.d ? a : b)
-    const cheap = items.reduce((a,b) => a.max <= b.max ? a : b)
+    const near = items.reduce((a, b) => (a.d <= b.d ? a : b))
+    const cheap = items.reduce((a, b) => (a.max <= b.max ? a : b))
     const first = items[0]
     const diff = (near.max - cheap.max) * people
     const reply = s.startsWith('soan')
       ? `Mẫu cho ${first.shop} · Chào quán, nhóm mình có ${people} người. Quán còn chỗ và có phục vụ ${first.name.toLowerCase()} không ạ? Giá mỗi phần hiện tại và phụ phí thế nào?` +
         (plan.veg ? ' Quán có món chay không?' : '') +
-        (plan.avoid.length ? ' Nhóm cần tránh ' + plan.avoid.join(', ') + '. Quán kiểm tra giúp cả thành phần và nguy cơ tiếp xúc chéo được không ạ?' : '')
-      : items.length < 2 ? 'Chỉ có một quán phù hợp. Thử mở rộng bán kính để so sánh thêm nhé.'
-      : `Trong ${items.length} gợi ý, ${near.shop} gần nhất (${km(near.d)} đường thẳng).` +
-        (diff ? ` Chọn ${cheap.shop} (${km(cheap.d)}) giảm mức dự trù từ ${near.max*people}k còn ${cheap.max*people}k, chênh ${diff}k cho ${people} người.`
-          : ` Quán này cũng có mức dự trù thấp nhất, ${near.max*people}k cho ${people} người.`) +
-        ' Tính theo giá cao nhất một phần mỗi người, chưa gồm đi lại.'
+        (plan.avoid.length
+          ? ' Nhóm cần tránh ' +
+            plan.avoid.join(', ') +
+            '. Quán kiểm tra giúp cả thành phần và nguy cơ tiếp xúc chéo được không ạ?'
+          : '')
+      : items.length < 2
+        ? 'Chỉ có một quán phù hợp. Thử mở rộng bán kính để so sánh thêm nhé.'
+        : `Trong ${items.length} gợi ý, ${near.shop} gần nhất (${km(near.d)} đường thẳng).` +
+          (diff
+            ? ` Chọn ${cheap.shop} (${km(cheap.d)}) giảm mức dự trù từ ${near.max * people}k còn ${cheap.max * people}k, chênh ${diff}k cho ${people} người.`
+            : ` Quán này cũng có mức dự trù thấp nhất, ${near.max * people}k cho ${people} người.`) +
+          ' Tính theo giá cao nhất một phần mỗi người, chưa gồm đi lại.'
     return out(reply, items, { localOnly: true, context: { ...next, items } })
   }
   const detail = (f) => {
@@ -422,6 +440,35 @@ export function suggest(text, context, place, radius, prefs) {
         '. Hãy hỏi quán trước khi gọi nếu bạn bị dị ứng.'
     return out(answer, [f], { context: { ...next, items: [f] } })
   }
+  const negative = clause
+    .replace(/bo qua (cho )?(de |do |dau )?xe/g, '')
+    .match(/\b(?:khong(?: an| co)?|kieng|di ung|tranh|bo qua) (.+)/)
+  const unknown =
+    negative &&
+    !parse.avoid.length &&
+    !/^(chay|gioi han|qua |biet|can|co gi)/.test(negative[1]) &&
+    !/\b(khong co gi|co gi khong)\b/.test(clause)
+  if (unknown)
+    return out(
+      'Mình chưa xác định được thành phần bạn muốn tránh. Bạn thử nhập “không ăn tôm” hoặc chọn trong Khẩu vị trước khi tìm tiếp nhé.',
+      [],
+      { blocked: true },
+    )
+  const idea = dishIdeas({
+    text: clause.trim(),
+    explicit,
+    context,
+    plan,
+    next,
+    prefs,
+    index,
+    ordinal,
+    named,
+    group,
+    hasExclusions: parse.avoid.length > 0,
+  })
+  if (idea?.searchKey) explicit = idea.searchKey
+  else if (idea) return out(idea.reply, [], { ...idea, leads: [], localOnly: true })
   const lead = context.leads?.[index]
   if (
     !previous.length &&
@@ -494,6 +541,7 @@ export function suggest(text, context, place, radius, prefs) {
   if (
     !subject &&
     !named &&
+    !idea?.searchKey &&
     (/(^| )(quan nay|quan do|mon do|mon nay)( |$)/.test(s) ||
       (ordinal && /\b(dia chi|so dien thoai|sdt|chi duong|o dau)\b/.test(s)) ||
       /^(?:(?:cho )?(?:xin|minh|toi) )?(?:sdt|so dien thoai)(?: quan)?$/.test(s))
@@ -501,9 +549,6 @@ export function suggest(text, context, place, radius, prefs) {
     return out('Bạn đang hỏi quán nào? Hãy nhập tên quán hoặc chọn một gợi ý trước nhé.', [], {
       blocked: true,
     })
-  const negative = clause
-    .replace(/bo qua (cho )?(de |do |dau )?xe/g, '')
-    .match(/\b(?:khong(?: an| co)?|kieng|di ung|tranh|bo qua) (.+)/)
   const wantsOther =
     /\b(mon khac|doi mon|khac nua|con gi|con mon|goi y khac|quan khac|them mon|xem them)\b/.test(s)
   const query = parse.remaining.replace(/\bpho co\b/g, ' ')
@@ -516,17 +561,6 @@ export function suggest(text, context, place, radius, prefs) {
       (afterMeal || has(query, 'chill') || has(query, 'ca phe') || features.length
         ? 'ca phe'
         : dishes.find((d) => has(query, d)) || '')
-  const unknown =
-    negative &&
-    !parse.avoid.length &&
-    !/^(chay|gioi han|qua |biet|can|co gi)/.test(negative[1]) &&
-    !/\b(khong co gi|co gi khong)\b/.test(clause)
-  if (unknown)
-    return out(
-      'Mình chưa xác định được thành phần bạn muốn tránh. Bạn thử nhập “không ăn tôm” hoặc chọn trong Khẩu vị trước khi tìm tiếp nhé.',
-      [],
-      { blocked: true },
-    )
   if (lookingBack && previous.length && ordinal && !previous[index])
     return out(
       'Danh sách vừa rồi có ' + previous.length + ' lựa chọn. Bạn muốn xem quán nào?',
@@ -538,6 +572,7 @@ export function suggest(text, context, place, radius, prefs) {
       s,
     )
   const unknownFood = clause
+    .replace(/\bcua\b/g, ' ')
     .replace(
       /\b(mot|hai|ba|day|cho toi|bat ky|trong|pham vi|danh cho|them|tim giup|cho minh|toi muon|minh muon|toi thich|giup minh|nhe|nha|tim kiem|tim|goi y|mon an|mon|an|quan|ban|muon|ngon|tot|thich|gan|quanh|o dau|o|co|mua|lai|gi|nao|khong|duoc|duoi|toi da|gia|khoang|tam|tien|thoi|sang|trua|toi|bua|vat|nhe|dac san|dia phuong|chay|noi tieng|noi day|noi|gan day|uống|uong|do|ngot|nhat|re|chill|ngoi|hen ho|voi|giup|minh|de|la|hom nay|di|dau|tham|choi|ngan|nghin|nguoi|ha|tinh|vincom|plaza|huong dan|khach|k|km|m)\b|\d+\s*(km|m|k)?\b/g,
       ' ',
@@ -622,7 +657,11 @@ export function suggest(text, context, place, radius, prefs) {
   const general = /\b(tat ca cac mon|mon nao cung duoc|bo loc mon|tim lai|an gi cung duoc)\b/.test(
     s,
   )
-  const refresh = general || !!key || !!intent || !!parse.veg
+  const leaveIdeas =
+    context.ideas?.length &&
+    !key &&
+    (plan.avoid.includes('Hải sản') || /\b(an gi|mon gi|mon nao)\b/.test(clause))
+  const refresh = leaveIdeas || general || !!key || !!intent || !!parse.veg
   next.key = refresh ? key : context.key || ''
   next.venue = named?.key || (!refresh && !wantsOther ? context.venue : '')
   next.features = features.length
@@ -814,13 +853,7 @@ export function suggest(text, context, place, radius, prefs) {
           ? top.shop + ' gần nhất, cách ' + center.name + ' khoảng ' + km(top.d) + '.'
           : next.sort === 'cheap'
             ? top.name + ' có giá khởi điểm thấp nhất, từ ' + top.min + '.000đ/phần.'
-            : (wantsOther ? 'Bạn thử ' : 'Mình gợi ý ') +
-              top.name +
-              ' ở ' +
-              top.shop +
-              '. ' +
-              top.desc.split('. ')[0].replace(/\.$/, '') +
-              '.'
+            : `Bạn thử ${top.name} ở ${top.shop} nhé. Quán cách ${center.name} khoảng ${km(top.d)}, giá tham khảo ${price(top)}/phần.`
   }
   if (!items.length && park)
     reply =
@@ -874,16 +907,6 @@ export function suggest(text, context, place, radius, prefs) {
         '.' +
         (leads.length ? ' Bạn có thể gọi quán hải sản bên dưới để hỏi món và giờ mở cửa.' : '')
   }
-  if (items.length && people === 1 && !next.sort && items[0].id !== 11)
-    reply =
-      'Mình tìm thấy ' +
-      items.length +
-      ' địa chỉ gợi ý quanh ' +
-      center.name +
-      '. ' +
-      (next.key
-        ? 'Bạn nên gọi hỏi xem quán còn bán món này hôm nay.'
-        : 'Giá và thời gian đi lại là ước tính.')
   if (veg && next.key === 'mon chay' && !items.length)
     reply = 'Mình chưa có địa chỉ quán chay đáp ứng đủ điều kiện quanh ' + center.name + '.'
   return out(reply, items, {
