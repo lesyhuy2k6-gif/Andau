@@ -2,6 +2,16 @@
 
 Web tiếng Việt bằng React, Vite và Leaflet. Dữ liệu lưu sẵn gồm 953 quán gợi ý và 310 điểm đến thuộc 36 khu vực du lịch. Mỗi tỉnh, thành trong [danh sách 34 đơn vị cấp tỉnh](https://xaydungchinhsach.chinhphu.vn/chi-tiet-34-don-vi-hanh-chinh-cap-tinh-tu-12-6-2025-119250612141845533.htm) có ít nhất một khu vực. Hội An và Vũng Tàu có danh sách riêng. Phạm vi dữ liệu tập trung quanh các điểm đến, còn hạn chế ở vùng xa.
 
+## Bản 10 · Nhập nhanh và chia sẻ
+
+Vào **Ghép bữa theo gu → Nhập nhanh bằng một câu** và thử “4 người, 100k/người, gần nhất, cà phê có wifi” hoặc “hai người 250.000đ, không cà phê, chưa ghé”. Nhấn **Áp dụng** rồi kiểm tra số người, quỹ nhóm và các điều kiện đã nhận diện. Bộ phân tích chạy tại máy theo mẫu tiếng Việt, chưa hiểu mọi yêu cầu. Cần có số người và đúng một mức tiền. Mặc định là quỹ cả nhóm. Có thể dùng k, nghìn, triệu hoặc số đồng tròn nghìn. Bộ lọc không thay thế việc xác nhận dị ứng với quán.
+
+Bấm từng địa chỉ để tra Maps hoặc **Mở Maps** để đi từ mốc của mình. **Xem lời rủ** cho xem trước nội dung gồm địa chỉ, dự trù, liên kết từng quán và tuyến giữa hai quán. Dùng **Chép lời rủ**, **Tải lời rủ** hoặc **Chia sẻ** (nếu trình duyệt hỗ trợ). Các đường dẫn Maps cần có mạng và không đảm bảo trùng đúng chi nhánh.
+
+Khi chia sẻ lịch trên tệp HTML, localhost hoặc bản xem thử Cloud, ứng dụng tạo văn bản kèm đường dẫn Maps. Bỏ chọn **Kèm đường dẫn Google Maps** để chép bản ngắn. Tệp .txt luôn kèm đường dẫn. Trên trang HTTPS được triển khai riêng, có thể chuyển giữa liên kết lịch của trang đó và văn bản. Liên kết lịch cần người nhận có quyền truy cập trang.
+
+Kiểm tra thêm bằng `node test-share.mjs` và `node test-portable.mjs`.
+
 ## Ghép bữa theo gu và hỏi nhanh
 
 Ở trang chủ, mở **Ghép bữa theo gu**. Thử Bảo tàng Hà Tĩnh, 3 km, 2 người và quỹ 250 (250.000 đồng cho cả nhóm). Giá dự trù dùng mức cao nhất của mỗi phần, không gồm chi phí di chuyển và phụ phí. **Giữ** một điểm rồi **Đổi gợi ý** để đổi điểm còn lại. **Chưa ghé** dùng lịch sử check-in. **Chép lời rủ** bỏ điểm xuất phát khỏi liên kết, còn **Mở Maps** gửi cả điểm xuất phát tới Google Maps.

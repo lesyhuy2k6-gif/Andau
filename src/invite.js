@@ -1,8 +1,18 @@
 import { locations, listings } from './data.js'
 import { dayOf, modes, timeSlots, duration } from './travel.js'
 
-const home = 'https://an-dau-viet-nam-ht.toughridge256.chatgpt.site/'
-export function shareUrl(place, days, mode, base = home) {
+export function publicBase({ protocol, hostname, origin, pathname }) {
+  if (
+    protocol !== 'https:' ||
+    /(^|\.)(localhost|local)$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^\[|--preview\.chatgpt\.site$/.test(
+      hostname,
+    )
+  )
+    return ''
+  return origin + pathname
+}
+export function shareUrl(place, days, mode, base) {
+  if (!base) throw new Error('Thiếu địa chỉ trang chia sẻ.')
   const city = place.city
   const start = locations[city].findIndex(
     (p) => p.name === place.name && p.point.join() === place.point.join(),

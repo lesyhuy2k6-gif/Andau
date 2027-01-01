@@ -1,16 +1,17 @@
 import { useState } from 'react'
 import { Check, Share2, Copy, Download, CalendarPlus, MapPin, Route, Clock3 } from 'lucide-react'
-import { directions } from './maps.js'
+import { directions, mapSearch } from './maps.js'
 import { cities, locations } from './data.js'
 import { nameOf, dateLabel, modes, dayRoutes, duration } from './travel.js'
 import { calendar, downloadFile } from './ledger.js'
-import { clockError, shareUrl } from './invite.js'
+import { clockError, shareUrl, publicBase } from './invite.js'
 
 export function ShareSheet({ Modal, place, days, mode, close }) {
   const [status, msg] = useState('')
-  const hosted =
-    location.protocol === 'https:' &&
-    !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+  const base = publicBase(location)
+  const [asText, setAsText] = useState(!base)
+  const [withMaps, setWithMaps] = useState(true)
+  const hosted = !asText && !!base
   const start = locations[place.city].find(
     (p) => p.name === place.name && p.point.join() === place.point.join(),
   )
@@ -31,15 +32,16 @@ export function ShareSheet({ Modal, place, days, mode, close }) {
           ...stops.map((r) =>
             [r.at + ' ' + r.label, nameOf(r.stop), r.stop.address].filter(Boolean).join(' · '),
           ),
+          ...(withRoutes && !start && stops.length
+            ? ['Điểm hẹn · ' + mapSearch(stops[0].stop)]
+            : []),
           ...(withRoutes ? routes.map((r, i) => 'Chặng ' + (i + 1) + ' · ' + r.url) : []),
         ]
       }),
       '',
       'Giờ Việt Nam. Kiểm tra tên và địa chỉ chi nhánh trước khi đi.',
     ].join('\n')
-  const url = hosted
-    ? shareUrl(place, days, mode, location.origin + location.pathname)
-    : plain(false)
+  const url = hosted ? shareUrl(place, days, mode, base) : plain(withMaps)
   const download = () =>
     downloadFile('Gui-nhom-' + cities[place.city] + '.txt', 'text/plain', '\ufeff' + plain(true))
   async function copy() {
@@ -69,10 +71,36 @@ export function ShareSheet({ Modal, place, days, mode, close }) {
         </b>
         <p>
           {hosted
-            ? 'Ai có liên kết đều xem được ngày giờ, phương tiện và điểm dừng.'
+            ? 'Người có quyền mở trang này có thể xem giờ, phương tiện và điểm dừng.'
             : 'Chép lịch vào tin nhắn hoặc tải tệp văn bản có đường dẫn Google Maps từng chặng.'}{' '}
           GPS, ghim riêng, khẩu vị và sổ chi tiêu được giữ riêng. Hãy gửi lại nếu bạn đổi lịch.
         </p>
+        {base && (
+          <label>
+            <input
+              type="checkbox"
+              checked={asText}
+              onChange={(e) => {
+                setAsText(e.target.checked)
+                msg('')
+              }}
+            />{' '}
+            Gửi dạng văn bản thay cho liên kết ứng dụng
+          </label>
+        )}
+        {!hosted && (
+          <label>
+            <input
+              type="checkbox"
+              checked={withMaps}
+              onChange={(e) => {
+                setWithMaps(e.target.checked)
+                msg('')
+              }}
+            />{' '}
+            Kèm đường dẫn Google Maps
+          </label>
+        )}
         {hosted ? (
           <input
             id="invite-url"

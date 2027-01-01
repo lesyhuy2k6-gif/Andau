@@ -51,7 +51,7 @@ export function combinations(
   const rank = new Map(candidates.map((f) => [f.key, affinity(f, history)]))
   const drinks = coffee ? candidates.filter((f) => f.id === 11) : [null]
   const plans = []
-  for (const meal of candidates.filter((f) => f.id !== 11)) {
+  for (const meal of candidates.filter((f) => ![10, 11, 15].includes(f.id))) {
     for (const drink of drinks) {
       if (drink && meal.shop === drink.shop) continue
       const stops = drink ? [meal, drink] : [meal]

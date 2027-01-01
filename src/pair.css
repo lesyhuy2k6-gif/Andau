@@ -93,3 +93,89 @@
 .pairBox button:hover {
   background: #fff3ea;
 }
+.pairQuick {
+  background: #fff6ec;
+  padding: 11px 14px;
+  border-radius: 14px;
+}
+.pairQuick summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #8c380b;
+  cursor: pointer;
+  font-weight: 600;
+}
+.pairQuick summary::after {
+  content: '+';
+  margin-left: auto;
+  font-size: 18px;
+}
+.pairQuick[open] summary::after {
+  content: '−';
+}
+.pairQuick button {
+  background: #a63b14;
+  color: white;
+  width: 100%;
+  margin-top: 9px;
+}
+.pairQuick button:hover {
+  background: #84320e;
+}
+.pairBox textarea {
+  font: inherit;
+  display: block;
+  padding: 10px;
+  border: 1px solid #dccdbc;
+  border-radius: 10px;
+  resize: vertical;
+  width: 100%;
+  margin-top: 9px;
+  line-height: 1.5;
+}
+.pairApplied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #375d48;
+  font-size: 12px;
+}
+.pairBox a.pairPlace {
+  display: inline;
+  padding: 0;
+  color: #954018;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+.pairInvite {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.pairBox {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pairLine > *,
+.pairStop div {
+  min-width: 0;
+}
+.pairStop {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .pairBox textarea {
+    font-size: 16px;
+  }
+  .pairInvite .pairLine {
+    gap: 5px;
+  }
+  .pairInvite button {
+    padding: 6px;
+  }
+}

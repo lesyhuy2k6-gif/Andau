@@ -6,7 +6,12 @@ Giải nén toàn bộ ZIP trước khi mở.
 Mở AnDau.html bằng Chrome hoặc Edge. Bản này dùng dữ liệu lưu sẵn.
 Chọn địa điểm thủ công nếu trình duyệt không cho phép dùng GPS.
 
-Bản 8 · Thử Hỏi AI → “Tìm món ăn có mực gần Chợ Hà Tĩnh”.
+Bản 10 · Mở Ghép bữa theo gu → Nhập nhanh bằng một câu.
+Thử “4 người, 100k/người, gần nhất”, rồi nhấn Áp dụng.
+Chọn Xem lời rủ để kiểm tra nội dung trước khi chép hoặc tải.
+Lời rủ có đường dẫn từng quán và không kèm GPS của bạn.
+
+Thử Hỏi AI → “Tìm món ăn có mực gần Chợ Hà Tĩnh”.
 Khi thiếu thực đơn, nhóm liên hệ chỉ dùng để gọi hỏi trước. Nhắn tiếp
 “xin số của quán” để lấy số và địa chỉ. So tên, số nhà khi mở Maps.
 Bấm Báo sai thông tin rồi chọn lý do để ẩn quán trên trình duyệt này.

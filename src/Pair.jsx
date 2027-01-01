@@ -1,10 +1,100 @@
 import React, { useState } from 'react'
-import { Sparkles, ArrowRight, Heart, Navigation, Copy } from 'lucide-react'
+import {
+  Sparkles,
+  ArrowRight,
+  Heart,
+  Navigation,
+  Copy,
+  Download,
+  Share2,
+  X,
+} from 'lucide-react'
 import { combinations } from './pair.js'
 import { km } from './data.js'
-import { route } from './maps.js'
+import { downloadFile } from './ledger.js'
+import { parsePairRequest, filterPair, pairInvitation } from './pairRequest.js'
+import { route, mapSearch } from './maps.js'
 import { openNow } from './facts.js'
 import './pair.css'
+
+const emptyFilters = { veg: false, avoid: [], features: [] }
+function Invitation({ plan, party, place }) {
+  const [status, message] = useState('')
+  const [manual, select] = useState(false)
+  const text = pairInvitation(plan, party)
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text)
+      message('Đã chép lời rủ và đường dẫn Maps. Bạn có thể dán vào tin nhắn.')
+    } catch {
+      select(true)
+      message(
+        'Trình duyệt chưa cho phép chép. Chọn văn bản bên dưới để sao chép.',
+      )
+    }
+  }
+  async function share() {
+    try {
+      await navigator.share({ title: 'Hẹn nhóm cùng ĂnĐâu', text })
+    } catch (e) {
+      if (e.name !== 'AbortError') {
+        select(true)
+        message(
+          'Thiết bị chưa chia sẻ được. Bạn có thể chép lời rủ hoặc tải tệp.',
+        )
+      }
+    }
+  }
+  return (
+    <div className="pairInvite">
+      <div className="pairLine">
+        <a
+          href={route([place, ...plan.stops])}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <Navigation size={15} /> Mở Maps
+        </a>
+        <button onClick={copy}>
+          <Copy size={15} /> Chép lời rủ
+        </button>
+      </div>
+      <div className="pairLine">
+        {navigator.share && (
+          <button onClick={share}>
+            <Share2 size={15} /> Chia sẻ
+          </button>
+        )}
+        <button
+          onClick={() =>
+            downloadFile('Hen-nhom.txt', 'text/plain', '\ufeff' + text)
+          }
+        >
+          <Download size={15} /> Tải lời rủ
+        </button>
+        <button
+          aria-expanded={manual}
+          onClick={() => {
+            select(!manual)
+            message('')
+          }}
+        >
+          {manual ? 'Thu gọn' : 'Xem lời rủ'}
+        </button>
+      </div>
+      {status && <small role="status">{status}</small>}
+      {manual && (
+        <textarea
+          rows={5}
+          aria-label="Lời rủ nhóm"
+          readOnly
+          value={text}
+          onFocus={(e) => e.target.select()}
+        />
+      )}
+    </div>
+  )
+}
 
 export function PairButton({ show }) {
   return (
@@ -36,6 +126,34 @@ export function Pair({
     [mode, order] = useState('taste')
   const [pinned, pin] = useState(''),
     [page, turn] = useState(0)
+  const [filters, setFilters] = useState(emptyFilters)
+  const [error, setError] = useState('')
+  const [applied, setApplied] = useState('')
+  function apply(e) {
+    e.preventDefault()
+    const req = parsePairRequest(e.currentTarget.elements.request.value)
+    if (req.error) {
+      setError(req.error)
+      return
+    }
+    setError('')
+    count(String(req.people))
+    limit(String(req.total))
+    add(req.coffee)
+    exclude(req.fresh)
+    order(req.mode)
+    setFilters(req.filters)
+    setApplied('Đã điền các ô bên dưới. Kiểm tra lại trước khi chọn quán.')
+    reset()
+    const details = e.currentTarget.closest('details')
+    details.open = false
+    details.querySelector('summary').focus()
+  }
+  const constraints = [
+    filters.veg && 'Ăn chay',
+    ...filters.avoid.map((t) => 'Tránh ' + t),
+    ...(coffee ? filters.features : []),
+  ].filter(Boolean)
   const valid =
     Number.isInteger(+party) &&
     party >= 1 &&
@@ -45,7 +163,7 @@ export function Pair({
     budget <= 100000
   // Keep the displayed itinerary stable while users save stops.
   const [profile] = useState(saved)
-  const all = combinations(eligible, {
+  const all = combinations(filterPair(eligible, filters), {
     saved: profile,
     visits,
     coffee,
@@ -70,6 +188,47 @@ export function Pair({
         <small>
           {place.name} · Trong {km(radius)} · Giữ khẩu vị hiện tại
         </small>
+        <details className="pairQuick">
+          <summary>
+            <Sparkles size={16} /> Nhập nhanh bằng một câu
+          </summary>
+          <form onSubmit={apply}>
+            <textarea
+              aria-label="Yêu cầu ghép bữa"
+              maxLength={200}
+              rows={2}
+              name="request"
+              placeholder="4 người, 100k/người, gần nhất, cà phê có wifi"
+              required
+            />
+            <small>
+              Nhập số người và quỹ. Có thể thêm “tiết kiệm”, “chưa ghé”, “không
+              cà phê”, “ăn chay” hoặc “không cay”.
+            </small>
+            <button type="submit">Áp dụng</button>
+            {error && <small role="alert">{error}</small>}
+          </form>
+        </details>
+        {applied && (
+          <div className="pairApplied">
+            <span role="status">
+              {constraints.length
+                ? constraints.join(' · ') +
+                  '. Hãy xác nhận thành phần với quán.'
+                : applied}
+            </span>
+            <button
+              aria-label="Bỏ lọc bổ sung và đóng thông báo"
+              onClick={() => {
+                setFilters(emptyFilters)
+                setApplied('')
+                reset()
+              }}
+            >
+              <X size={16} />
+            </button>
+          </div>
+        )}
         <div className="pairLine" onChange={reset}>
           <label>
             Số người
@@ -189,7 +348,14 @@ export function Pair({
                     {n + 1}. {f.name} · {f.min}–{f.max}k
                   </b>
                   <small>
-                    {f.shop} · {f.address}
+                    <a
+                      className="pairPlace"
+                      target="_blank"
+                      rel="noreferrer"
+                      href={mapSearch(f)}
+                    >
+                      {f.shop} · {f.address}
+                    </a>
                   </small>
                   <small>
                     {openNow(f, now) === true
@@ -209,8 +375,17 @@ export function Pair({
                   <button
                     aria-pressed={pinned === f.key}
                     onClick={() => {
-                      pin(pinned === f.key ? '' : f.key)
-                      turn(0)
+                      const next = pinned === f.key ? '' : f.key
+                      pin(next)
+                      turn(
+                        available
+                          .filter(
+                            (plan) =>
+                              !next ||
+                              plan.stops.some((stop) => stop.key === next),
+                          )
+                          .indexOf(p),
+                      )
                     }}
                   >
                     {pinned === f.key ? 'Bỏ giữ' : 'Giữ'}
@@ -218,40 +393,12 @@ export function Pair({
                 )}
               </div>
             ))}
-            <div className="pairLine">
-              <a
-                href={route([place, ...p.stops])}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <Navigation size={15} /> Mở Maps
-              </a>
-              <button
-                onClick={async () => {
-                  const text = [
-                    'ĂnĐâu · ' +
-                      party +
-                      ' người · ' +
-                      p.min * party +
-                      '–' +
-                      p.max * party +
-                      'k',
-                    ...p.stops.map(
-                      (f) => f.name + ' · ' + f.shop + ' · ' + f.address,
-                    ),
-                    route(p.stops),
-                  ].join('\n')
-                  try {
-                    await navigator.clipboard.writeText(text)
-                    window.alert('Đã chép lời rủ')
-                  } catch {
-                    window.prompt('Sao chép lời rủ', text)
-                  }
-                }}
-              >
-                <Copy size={15} /> Chép lời rủ
-              </button>
-            </div>
+            <Invitation
+              key={party + '-' + p.stops.map((f) => f.key).join('/')}
+              plan={p}
+              party={party}
+              place={place}
+            />
             {choices.length > 1 ? (
               <div className="pairLine">
                 <button

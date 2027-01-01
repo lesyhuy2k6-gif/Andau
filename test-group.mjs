@@ -13,7 +13,7 @@ for (let i = 0; i < cities.length; i++) {
   const [first] = locations[i]
   const last = locations[i].find((x) => distance(first.point, x.point) > 0.035)
   const days = planTrip(first, 3, prefs, settings)
-  const url = shareUrl(first, days, settings.mode)
+  const url = shareUrl(first, days, settings.mode, 'https://andau.test/')
   const link = readTrip(new URL(url).hash)
   assert(!link.invalid && link.place === first)
   assert(url.length < 1700)
@@ -36,6 +36,7 @@ for (let i = 0; i < cities.length; i++) {
     },
     days,
     'walking',
+    'https://andau.test/',
   )
   const hidden = readTrip(new URL(privateUrl).hash)
   assert(!hidden.invalid && !hidden.place)
