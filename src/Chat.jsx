@@ -232,6 +232,7 @@ export default function Chat({
     const thread = history.slice(-29)
     update([...thread, turn])
     if (
+      result.localOnly ||
       !ai ||
       !result.items.length ||
       result.empty ||
@@ -519,7 +520,8 @@ export default function Chat({
             </div>
             {last && (
               <div className="talk-next">
-                {follow
+                {[...(last.center === place && last.items.length > 1 ? ['So sánh giá'] : []), ...follow,
+                  ...(last.center === place && last.items.length ? ['Soạn lời hỏi quán'] : [])]
                   .filter((q) => q !== 'Cà phê gần quán' || last.center === place)
                   .map((q) => (
                     <button onClick={() => send(q)} key={q} disabled={busy || listening}>

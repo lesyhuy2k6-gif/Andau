@@ -1,0 +1,95 @@
+.pairEntry,
+.pairLine,
+.pairStop,
+.pairBox button,
+.pairBox a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.pairEntry {
+  width: 100%;
+  margin: 16px 0;
+  padding: 15px 18px;
+  background: linear-gradient(115deg, #fff0dd, #fff8ef);
+  border: 1px solid #ffdfbb;
+  border-radius: 18px;
+  text-align: left;
+  color: #83350e;
+  gap: 14px;
+}
+.pairEntry span,
+.pairStop div {
+  flex: 1;
+}
+.pairEntry small,
+.pairBox small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.55;
+  margin-top: 3px;
+  color: #67594f;
+}
+.pairBox {
+  display: grid;
+  gap: 13px;
+  font-size: 13px;
+  padding-top: 10px;
+  flex: none;
+}
+.pairLine > * {
+  flex: 1;
+  text-align: center;
+}
+.pairLine label {
+  text-align: left;
+  font-weight: 600;
+}
+.pairLine label:first-child {
+  flex: 0.65;
+}
+.pairLine input {
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+  border: 1px solid var(--line);
+  padding: 10px;
+  border-radius: 12px;
+  font-size: 16px;
+}
+.pairBox button,
+.pairBox a {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px;
+  min-height: 42px;
+  justify-content: center;
+  font-weight: 600;
+  text-decoration: none;
+  font-size: 12px;
+}
+.pairBox button[aria-pressed='true'] {
+  color: #a53909;
+  background: var(--cream);
+  border-color: #ffad7b;
+}
+.pairBox a {
+  background: #c84211;
+  color: white;
+}
+.pairTotal {
+  padding: 13px 16px;
+  border-radius: 15px;
+  background: #edf7ed;
+}
+.pairTotal b {
+  font: 800 20px var(--display);
+  color: #23613b;
+}
+.pairStop {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 11px;
+}
+.pairBox button:hover {
+  background: #fff3ea;
+}

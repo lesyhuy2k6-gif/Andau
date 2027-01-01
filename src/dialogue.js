@@ -335,6 +335,24 @@ export function suggest(text, context, place, radius, prefs) {
     activeOnly,
     hour,
   }
+  if (/^(so sanh( cac quan| gia| cac mon)?|quan nao dang chon|soan loi hoi quan)$/.test(s)) {
+    const items = previous.filter(f => f.city === center.city && f.d <= range && allowed(f))
+    if (!items.length) return out('Bạn hãy tìm món trước để mình có danh sách quán phù hợp nhé.')
+    const near = items.reduce((a,b) => a.d <= b.d ? a : b)
+    const cheap = items.reduce((a,b) => a.max <= b.max ? a : b)
+    const first = items[0]
+    const diff = (near.max - cheap.max) * people
+    const reply = s.startsWith('soan')
+      ? `Mẫu cho ${first.shop} · Chào quán, nhóm mình có ${people} người. Quán còn chỗ và có phục vụ ${first.name.toLowerCase()} không ạ? Giá mỗi phần hiện tại và phụ phí thế nào?` +
+        (plan.veg ? ' Quán có món chay không?' : '') +
+        (plan.avoid.length ? ' Nhóm cần tránh ' + plan.avoid.join(', ') + '. Quán kiểm tra giúp cả thành phần và nguy cơ tiếp xúc chéo được không ạ?' : '')
+      : items.length < 2 ? 'Chỉ có một quán phù hợp. Thử mở rộng bán kính để so sánh thêm nhé.'
+      : `Trong ${items.length} gợi ý, ${near.shop} gần nhất (${km(near.d)} đường thẳng).` +
+        (diff ? ` Chọn ${cheap.shop} (${km(cheap.d)}) giảm mức dự trù từ ${near.max*people}k còn ${cheap.max*people}k, chênh ${diff}k cho ${people} người.`
+          : ` Quán này cũng có mức dự trù thấp nhất, ${near.max*people}k cho ${people} người.`) +
+        ' Tính theo giá cao nhất một phần mỗi người, chưa gồm đi lại.'
+    return out(reply, items, { localOnly: true, context: { ...next, items } })
+  }
   const detail = (f) => {
     let answer =
       f.id === 11

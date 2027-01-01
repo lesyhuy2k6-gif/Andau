@@ -1,3 +1,4 @@
+import {Pair,PairButton} from './Pair'
 import { reasons } from './requests.js'
 import { inquiries } from './data.js'
 import { Quick, Venue, VenueDetail, Discover, Passport, Picker, basePick } from './Discovery'
@@ -804,6 +805,7 @@ function App({ initialTab = 0, initialPlace = locations[0][0] }) {
         </section>
       )}
       <main className="wrap" ref={results}>
+        {home && <PairButton show={show} />}
         <Planner
           active={planning}
           {...{
@@ -1242,6 +1244,7 @@ function App({ initialTab = 0, initialPlace = locations[0][0] }) {
           }}
         />
       )}
+      {modal === 'pair' && <Pair {...{Modal,close,eligible,saved,visits,like,place,radius,now}} />}
       {modal === 'pick' && (
         <Picker
           {...{

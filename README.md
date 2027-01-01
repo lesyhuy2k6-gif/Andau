@@ -2,6 +2,17 @@
 
 Web tiếng Việt bằng React, Vite và Leaflet. Dữ liệu lưu sẵn gồm 953 quán gợi ý và 310 điểm đến thuộc 36 khu vực du lịch. Mỗi tỉnh, thành trong [danh sách 34 đơn vị cấp tỉnh](https://xaydungchinhsach.chinhphu.vn/chi-tiet-34-don-vi-hanh-chinh-cap-tinh-tu-12-6-2025-119250612141845533.htm) có ít nhất một khu vực. Hội An và Vũng Tàu có danh sách riêng. Phạm vi dữ liệu tập trung quanh các điểm đến, còn hạn chế ở vùng xa.
 
+## Ghép bữa theo gu và hỏi nhanh
+
+Ở trang chủ, mở **Ghép bữa theo gu**. Thử Bảo tàng Hà Tĩnh, 3 km, 2 người và quỹ 250 (250.000 đồng cho cả nhóm). Giá dự trù dùng mức cao nhất của mỗi phần, không gồm chi phí di chuyển và phụ phí. **Giữ** một điểm rồi **Đổi gợi ý** để đổi điểm còn lại. **Chưa ghé** dùng lịch sử check-in. **Chép lời rủ** bỏ điểm xuất phát khỏi liên kết, còn **Mở Maps** gửi cả điểm xuất phát tới Google Maps.
+
+**Hợp gu** dùng độ tương đồng cosine với tối đa ba quán đã lưu cùng loại (ăn hoặc cà phê), dựa trên món, nhóm món, nguyên liệu, tiện ích và khoảng giá. Điểm xếp hạng còn tính giá và tổng khoảng cách đường thẳng. Mở lại hộp ghép bữa để cập nhật theo các lượt lưu mới. Không gửi hồ sơ này lên máy chủ. Giờ mở cửa được xét ở thời điểm tìm kiếm, quán thiếu giờ vẫn có thể xuất hiện. Hãy xác nhận thực đơn, giờ và dị ứng trực tiếp với quán.
+
+Trong **Hỏi AI**, thử “Đặc sản gần đây”, chọn **So sánh giá** khi có nhiều kết quả hoặc **Soạn lời hỏi quán** cho quán đầu danh sách. Hai câu trả lời này dùng quy tắc cục bộ và dữ liệu sẵn có. Ứng dụng không tự gửi tin.
+
+Kiểm thử bằng `node test-ranking.mjs` và `node test-pair.mjs` sau khi chạy `npm ci` và `npm run html`. Đặt CHROME_PATH nếu Chromium nằm ngoài /usr/bin/chromium.
+
+
 ## Chọn giúp tôi
 
 Nhấn **Chọn giúp tôi** trên trang chủ hoặc **Chọn giúp** ở thanh dưới điện thoại. Chọn mục đích, người đi cùng và mức tối đa mỗi người. Mặc định là Bất ngờ, Một mình, Thoải mái. Với Bạn bè hoặc Gia đình, chỉnh số người nếu cần. Giá cao nhất của một phần phải nằm trong ngân sách. Tính tiền theo một phần mỗi người, chưa gồm phụ phí. Ứng dụng giữ khẩu vị, bán kính và bộ lọc đang áp dụng, bỏ các quán đã biết là ngoài giờ, ưu tiên các món khác nhau rồi đề xuất tối đa 3 quán. Xem thêm khi còn quán khác.
