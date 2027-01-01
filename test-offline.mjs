@@ -5,9 +5,13 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 
-const pages = process.argv.includes('--pages')
-const base = pages ? '/Andau/' : '/'
-const cachePrefix = pages ? 'andau-site:/Andau/:' : 'andau-shell-'
+const vercel = process.argv.includes('--vercel')
+const pages = vercel || process.argv.includes('--pages')
+const base = pages && !vercel ? '/Andau/' : '/'
+const cachePrefix = base === '/' ? 'andau-shell-' : 'andau-site:' + base + ':'
+const staticDir = vercel
+  ? JSON.parse(fs.readFileSync(new URL('./vercel.json', import.meta.url), 'utf8')).outputDirectory
+  : 'pages-dist'
 const app = pages ? null : (await import('./worker-build/server/index.js')).default
 const missed = new Set()
 const types = {
@@ -26,7 +30,7 @@ const server = createServer(async (req, res) => {
   if (pages) {
     const url = new URL(req.url, 'http://localhost').pathname
     const file = url === base ? 'index.html' : url.slice(base.length)
-    const full = path.join('pages-dist', file)
+    const full = path.join(staticDir, file)
     if (
       !url.startsWith(base) ||
       file.includes('..') ||
@@ -146,7 +150,7 @@ try {
   }
   assert.deepEqual(errors, [])
   console.log(
-    'Opt-in offline install, ' +
+    base + ' opt-in offline install, ' +
       paths.length +
       ' files, offline reload, maps, menu and uninstall OK',
   )

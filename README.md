@@ -24,6 +24,16 @@ Những lần sau chỉ cần mở lại `Mo-AnDau.cmd`. Tệp kiểm tra `packa
 
 **Bản máy chủ đã biên dịch.** Nếu thư mục giải nén đã có `worker-build/server/index.js`, chạy `node start.mjs`. Với mã tải từ GitHub, chạy `npm ci`, `npm run package` rồi `npm start`.
 
+### Đưa ĂnĐâu lên Vercel
+
+1. Mở [trang nhập kho Andau vào Vercel](https://vercel.com/new/import?s=https%3A%2F%2Fgithub.com%2Flesyhuy2k6-gif%2FAndau&project-name=andauhuyoi). Chọn **Continue with GitHub** hoặc **Log In** nếu đã có tài khoản. Với dự án cá nhân phi thương mại, có thể dùng gói **Hobby**.
+2. Chọn đúng kho `lesyhuy2k6-gif/Andau`, nhánh `main`. Nếu GitHub hỏi quyền, chỉ chọn kho này. Đặt **Project Name** là `andauhuyoi` và giữ **Root Directory** là `./`, nơi có `vercel.json`.
+3. Nhấn **Deploy**. Khi trạng thái là **Ready**, mở **Domains** và sao chép địa chỉ chính thức mà Vercel cấp. Tên `andauhuyoi.vercel.app` phụ thuộc vào việc còn trống. Có thể mở thử trên điện thoại dùng 4G để kiểm tra quyền truy cập công khai.
+
+Khi dự án đã kết nối với GitHub và dùng nhánh sản xuất `main`, mỗi lần **Commit to main → Push origin** trong GitHub Desktop, Vercel sẽ tự dựng và phát hành bản mới. Bạn có thể tắt máy sau khi đẩy mã thành công.
+
+Vercel dùng cấu hình trong `vercel.json` để chạy `npm run build:pages` và phục vụ thư mục `pages-dist` tại `/`. Có thể kiểm tra trên máy với `npm run test:vercel` khi đã có Chromium và đặt `CHROME_PATH` nếu cần. Bản tĩnh có cùng tính năng và giới hạn với GitHub Pages bên dưới. Dữ liệu lưu trên từng tên miền được quản lý riêng.
+
 ### Web công khai trên GitHub Pages
 
 - **Link chia sẻ** là <https://lesyhuy2k6-gif.github.io/Andau/>. Trang chạy độc lập với máy của bạn. Nhánh `main` lưu mã nguồn. Nhánh `gh-pages` chỉ lưu bản web tĩnh.
