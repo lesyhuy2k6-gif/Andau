@@ -1,14 +1,37 @@
 # ĂnĐâu
 
+**[Mở ĂnĐâu trên điện thoại hoặc máy tính](https://lesyhuy2k6-gif.github.io/Andau/)**
+
+Không cần cài đặt hay đăng nhập để dùng liên kết trên. Để mở trên Windows và sửa mã, xem [Chạy từ GitHub Desktop](#windows).
+
 Web tiếng Việt bằng React, Vite và Leaflet. Dữ liệu lưu sẵn gồm 953 quán gợi ý và 310 điểm đến thuộc 36 khu vực du lịch. Mỗi tỉnh, thành trong [danh sách 34 đơn vị cấp tỉnh](https://xaydungchinhsach.chinhphu.vn/chi-tiet-34-don-vi-hanh-chinh-cap-tinh-tu-12-6-2025-119250612141845533.htm) có ít nhất một khu vực. Hội An và Vũng Tàu có danh sách riêng. Phạm vi dữ liệu tập trung quanh các điểm đến, còn hạn chế ở vùng xa.
 
 ## ĂnĐâu 11
 
-### Mở ứng dụng
+<a id="windows"></a>
 
-- **Dùng ngay** bằng cách mở `AnDau.html` trong trình duyệt. Tệp này có sẵn ứng dụng, hình minh họa, dữ liệu và sơ đồ địa phương. Không cần cài thư viện hay nhập khóa.
-- **Chạy bản web từ ZIP** bằng Node.js từ 22.12 trở lên. Chạy `node start.mjs`, sau đó truy cập http://127.0.0.1:5173. Bản ZIP phát hành đã có `worker-build`.
-- **Chạy từ Git** bằng `npm ci` rồi `npm run dev`. Để chạy máy chủ từ mã nguồn đã biên dịch, dùng `npm run package` rồi `npm start`. Các thư mục `dist`, `worker-build` và `node_modules` được tạo lại khi cài đặt và đóng gói.
+### Chạy từ GitHub Desktop trên Windows
+
+1. Cài [Node.js LTS](https://nodejs.org/) phiên bản 22.12 trở lên, gồm cả npm. Nếu vừa cài, mở lại GitHub Desktop để nhận đường dẫn mới.
+2. Trong GitHub Desktop, chọn kho **Andau**, nhánh **main**. Nhấn **Fetch origin** rồi **Pull origin** nếu nút này xuất hiện.
+3. Chọn **Repository → Show in Explorer**. Nhấp đúp **`Mo-AnDau.cmd`** trong thư mục chứa `package.json`. Windows có thể ẩn đuôi `.cmd`.
+4. Lần đầu cần Internet để tải thư viện. Giữ cửa sổ lệnh mở. Trình duyệt sẽ tự mở, thường ở <http://127.0.0.1:5173/>. Nếu cổng đã có ứng dụng khác dùng, mở đúng đường dẫn sau chữ **Local**.
+5. Mở thư mục dự án trong VS Code. Khi lưu thay đổi trong `src`, Vite cập nhật trang đang mở. Nhấn **Ctrl+C** trong cửa sổ lệnh để dừng.
+
+Những lần sau chỉ cần mở lại `Mo-AnDau.cmd`. Tệp kiểm tra `package-lock.json` để cài lại thư viện khi có thay đổi. Nếu muốn tự chạy lệnh, mở Command Prompt trong thư mục dự án rồi chạy `npm ci` và `npm run dev -- --host 127.0.0.1 --open`.
+
+**Chỉ muốn xem trên máy?** Nhấp đúp `AnDau.html` để mở bản đã đóng gói, dùng được cả khi mất mạng. Chạy `npm run html` để tạo lại bản này sau khi sửa mã. Tệp `index.html` là đầu vào của Vite.
+
+**Bản máy chủ đã biên dịch.** Nếu thư mục giải nén đã có `worker-build/server/index.js`, chạy `node start.mjs`. Với mã tải từ GitHub, chạy `npm ci`, `npm run package` rồi `npm start`.
+
+### Web công khai trên GitHub Pages
+
+- **Link chia sẻ** là <https://lesyhuy2k6-gif.github.io/Andau/>. Trang chạy độc lập với máy của bạn. Nhánh `main` lưu mã nguồn. Nhánh `gh-pages` chỉ lưu bản web tĩnh.
+- **Các tính năng dùng được** gồm tìm quán, bản đồ, trợ lý cục bộ, gợi ý theo gu, hẹn nhóm, lập lịch, nhập thực đơn dạng chữ và chia tiền. Bản đồ trực tuyến cần Internet.
+- **Giới hạn** của Pages là không chạy các API máy chủ. Muốn cập nhật tin và địa danh trực tuyến, chạy bản Node.js. Chat OpenAI, đọc ảnh thực đơn và tra Google Places còn cần khóa tương ứng ở máy chủ. Không đưa khóa vào mã nguồn hoặc tệp công khai.
+- **Khi chuyển từ tên miền cũ**, vào **Đã lưu → Sao lưu & nhập sổ tay** trên trang cũ để xuất dữ liệu, rồi nhập trên trang mới bằng cùng chức năng. Dữ liệu lưu trong trình duyệt không tự chuyển giữa hai địa chỉ. Xem giới hạn sao lưu bên dưới.
+
+**Cập nhật web sau khi sửa mã.** Chạy `npm run build:pages` để tạo `pages-dist/`. Có thể kiểm tra bản này với `npm run test:pages` nếu đã cài Chromium. Chỉ đưa **nội dung bên trong** `pages-dist/`, gồm cả `.nojekyll`, vào thư mục gốc của nhánh `gh-pages`. Khi nhánh này được cập nhật, GitHub xuất bản lại trang. Đẩy riêng `main` chỉ cập nhật mã nguồn.
 
 ### Những việc nên thử
 
@@ -24,7 +47,7 @@ Web tiếng Việt bằng React, Vite và Leaflet. Dữ liệu lưu sẵn gồm 
 - Bộ gợi ý dùng độ tương đồng cosine trên tên món, loại bữa, thành phần, tầm giá và tiện ích có trọng số theo tần suất trong danh mục. Ba quán có tín hiệu tích cực gần nhất được ưu tiên. Điểm 4–5 tăng ưu tiên, 3 trung lập, 1–2 loại chính quán đó khỏi mục theo gu và ghép bữa, đồng thời hạ điểm các món tương tự. Không dùng nội dung nhận xét hoặc lượt xem để tính gu. Điểm cá nhân không phải đánh giá công khai.
 - Công cụ gọi món chỉ dò từ khóa trong tên. Khi lọc chay, chỉ tự chọn mục có chữ “chay”. Món không có cảnh báo vẫn có thể chứa chất gây dị ứng. Xác nhận nguyên liệu và lây nhiễm chéo với quán trước khi ăn.
 - **Ảnh thực đơn** chỉ hiện khi máy chủ có `OPENAI_API_KEY` và trình duyệt hỗ trợ. Chọn ảnh JPG, PNG, WebP tối đa 12 MB. Trình duyệt mã hóa lại JPEG (cạnh dài tối đa 1.600 px, tối đa 1,5 MB). Chỉ khi bấm gửi ảnh, máy chủ chuyển ảnh đến OpenAI Responses API với `store: false`. Thao tác có thể phát sinh phí. Chỉ dùng ảnh thực đơn không chứa người hoặc dữ liệu riêng tư. Không thêm ảnh vào lịch sử chat, sổ tay hoặc bộ nhớ ngoại tuyến. Mô hình trả tối đa 40 dòng để người dùng kiểm tra. Có thể sai tên, giá hoặc bỏ sót. Luôn so với bản gốc. Các kiểm thử dùng mô phỏng, không gọi API trả phí.
-- **Cá nhân → Dùng khi mất mạng** dành cho bản web đã biên dịch tại thư mục gốc trên HTTPS hoặc localhost, có hỗ trợ Service Worker. Cần Internet cho lần lưu đầu. Trình duyệt chỉ tải tài nguyên tĩnh trong bản dựng, không lưu phản hồi API hay bản đồ bên thứ ba vào bộ nhớ này. Để gỡ bản lưu hoặc kiểm tra phiên bản mới, mở lại mục này. Đường dẫn xem thử riêng tư Cloud tắt tính năng đó. Bản HTML đã hoạt động ngoại tuyến. Ghi chú và lượt lưu phụ thuộc trình duyệt, tên miền và đường dẫn tệp, nên sao lưu trước khi đổi bản.
+- **Cá nhân → Dùng khi mất mạng** dành cho bản web đã biên dịch trên HTTPS hoặc localhost, kể cả GitHub Pages, khi trình duyệt hỗ trợ Service Worker. Cần Internet cho lần lưu đầu. Trình duyệt chỉ tải tài nguyên tĩnh trong bản dựng, không lưu phản hồi API hay bản đồ bên thứ ba vào bộ nhớ này. Để gỡ bản lưu hoặc kiểm tra phiên bản mới, mở lại mục này. Đường dẫn xem thử riêng tư Cloud tắt tính năng đó. Bản HTML đã hoạt động ngoại tuyến. Ghi chú và lượt lưu phụ thuộc trình duyệt, tên miền và đường dẫn tệp, nên sao lưu trước khi đổi bản.
 
 ### Kiểm thử
 
@@ -63,7 +86,7 @@ Chọn **Check-in quán này** trong chi tiết. Dùng ảnh đại diện hoặ
 
 ## Thử một hành trình
 
-1. Mở `AnDau.html` để dùng bản ngoại tuyến. Để chạy cả API, dùng Node.js 22.12 trở lên, chạy `node start.mjs` và mở http://127.0.0.1:5173. Không cần cài npm để dùng bản đã biên dịch.
+1. Mở `AnDau.html` để dùng bản ngoại tuyến. Để chạy cả API từ mã nguồn, dùng [hướng dẫn chạy trên máy](#windows).
 2. Chọn **Đi đâu?** rồi tìm Vincom Plaza Hà Tĩnh, ghim trên bản đồ hoặc cấp quyền định vị. Chọn bán kính và món cần tránh trong **Khẩu vị**. Bật **Chỉ quán khớp hai nguồn** nếu muốn ưu tiên độ tin cậy. Một số khu vực chưa có quán đạt tiêu chí này.
 3. Mở **Lịch trình**, chọn ngày đi, buổi hoặc 1–3 ngày, số người, phương tiện và ngân sách ăn uống mỗi người mỗi ngày. Đổi hoặc bỏ qua điểm dừng, đánh dấu đã ghé, lưu trên thiết bị hoặc tải tệp văn bản. Tổng tiền không gồm vé và phương tiện. Giờ, khoảng cách đường thẳng và thời gian di chuyển là ước tính. Kiểm tra lộ trình thực tế trong Maps.
 4. **Mở Maps** tra tên quán, địa chỉ nếu có và khu vực. Kiểm tra chi nhánh khớp trên bản đồ trước khi đi. Các tuyến nhiều điểm dùng tên địa điểm, tối đa ba điểm trung gian mỗi chặng. Ghim thủ công và GPS dùng tọa độ. Gửi tuyến qua Maps hoặc chia sẻ tệp hành trình có thể tiết lộ điểm xuất phát.

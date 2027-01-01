@@ -21,6 +21,7 @@ const shell = html.replace(
 fs.writeFileSync(path('index.html'), pages ? shell.replaceAll('href="/', 'href="./') : shell)
 const assets = fs
   .readdirSync(root, { recursive: true })
+  .map((name) => name.replaceAll('\\', '/'))
   .filter(
     (name) =>
       name !== 'offline.js' &&

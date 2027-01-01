@@ -19,7 +19,7 @@ const types = {
 for (const file of fs.readdirSync('./dist', { recursive: true })) {
   const p = path.join('dist', file)
   if (!fs.statSync(p).isFile() || !types[path.extname(file)]) continue
-  data['/' + file] = [types[path.extname(file)], fs.readFileSync(p).toString('base64')]
+  data['/' + file.split(path.sep).join('/')] = [types[path.extname(file)], fs.readFileSync(p).toString('base64')]
 }
 if (!data['/index.html']) throw Error('Build the web app first')
 fs.mkdirSync(path.join(dest, 'server'), { recursive: true })

@@ -1,6 +1,14 @@
 ĂNĐÂU | BẠN MUỐN ĂN GÌ, ĐI ĐÂU?
 
-Giải nén toàn bộ ZIP trước khi mở.
+Mở ngay tại https://lesyhuy2k6-gif.github.io/Andau/
+Trang GitHub Pages dùng trợ lý cục bộ và thực đơn dạng chữ.
+
+Trên Windows, từ GitHub Desktop chọn Andau → main → Fetch origin,
+nhấn Pull origin nếu có, rồi Repository → Show in Explorer.
+Cài Node.js LTS từ 22.12 trở lên và nhấp đúp Mo-AnDau.cmd để sửa mã.
+Lần đầu cần Internet. Giữ cửa sổ mở và nhấn Ctrl+C để dừng.
+
+Nếu dùng ZIP, giải nén toàn bộ trước khi mở.
 
 1. Xem nhanh
 Mở AnDau.html bằng Chrome hoặc Edge. Bản này dùng dữ liệu lưu sẵn.
@@ -32,7 +40,8 @@ Bấm vào một món để xem quán, mở Maps, lưu hoặc check-in.
 Nhấn Cá nhân hoặc ảnh đại diện để mở Hộ chiếu ẩm thực Hà Tĩnh.
 Mở Lịch trình → Thời gian rảnh để giới hạn giờ cho chuyến đi.
 
-2. Chạy cả web và API trên máy
+2. Chạy cả web và API trên máy từ bản đã biên dịch
+Nếu chưa có worker-build/server/index.js, hãy dùng cách ở mục 3.
 Cài Node.js 22.12 trở lên từ https://nodejs.org/ nếu máy chưa có.
 Mở Terminal hoặc PowerShell trong thư mục chứa start.mjs, chạy
 
