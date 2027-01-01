@@ -1,0 +1,67 @@
+ĂNĐÂU | BẠN MUỐN ĂN GÌ, ĐI ĐÂU?
+
+Giải nén toàn bộ ZIP trước khi mở.
+
+1. Xem nhanh
+Mở AnDau.html bằng Chrome hoặc Edge. Bản này dùng dữ liệu lưu sẵn.
+Chọn địa điểm thủ công nếu trình duyệt không cho phép dùng GPS.
+
+Bản 8 · Thử Hỏi AI → “Tìm món ăn có mực gần Chợ Hà Tĩnh”.
+Khi thiếu thực đơn, nhóm liên hệ chỉ dùng để gọi hỏi trước. Nhắn tiếp
+“xin số của quán” để lấy số và địa chỉ. So tên, số nhà khi mở Maps.
+Bấm Báo sai thông tin rồi chọn lý do để ẩn quán trên trình duyệt này.
+Muốn khôi phục, vào Khẩu vị → Hiện lại. Dữ liệu lưu sẵn không xác nhận
+tình trạng hoạt động theo thời gian thực. Xem README.md để bật Google Places.
+
+Thử Chọn giúp tôi → Ăn vặt → Bạn bè → 30k → Gợi ý món ăn.
+Bấm vào một món để xem quán, mở Maps, lưu hoặc check-in.
+Nhấn Cá nhân hoặc ảnh đại diện để mở Hộ chiếu ẩm thực Hà Tĩnh.
+Mở Lịch trình → Thời gian rảnh để giới hạn giờ cho chuyến đi.
+
+2. Chạy cả web và API trên máy
+Cài Node.js 22.12 trở lên từ https://nodejs.org/ nếu máy chưa có.
+Mở Terminal hoặc PowerShell trong thư mục chứa start.mjs, chạy
+
+    node start.mjs
+
+Truy cập http://127.0.0.1:5173 bằng trình duyệt. Giữ cửa sổ lệnh mở.
+Nhấn Ctrl+C khi muốn dừng. Cách này không cần npm ci hoặc tài khoản ChatGPT.
+Các nguồn trực tuyến cần Internet và có thể giới hạn truy cập.
+Nếu không lấy được bài mới, web chỉ hiện các mục lưu sẵn còn trong 120 ngày gần nhất.
+
+3. Sửa mã nguồn
+Chạy lần lượt npm ci và npm run dev trong thư mục này.
+Mở địa chỉ Vite hiển thị. Sau khi sửa mã, chạy npm run package để cập nhật
+bản dùng với node start.mjs. Xem README.md để biết cấu trúc và cách kiểm tra.
+
+4. Trò chuyện và cà phê
+Bấm Hỏi AI, thử “Ăn trưa gần sân vận động Hà Tĩnh dưới 50k”, sau đó
+“không ăn tôm”, “món thứ hai có gì?” hoặc “Cà phê gần quán”.
+Nút micro và loa phụ thuộc trình duyệt. Có thể gõ câu hỏi ngay khi mở HTML.
+Trang Khám phá có mục Cà phê chill với bộ lọc Wi-Fi, ngoài trời, máy lạnh.
+Chat mặc định dùng dữ liệu và bộ phân loại trên máy. Tùy chọn OpenAI
+cần khóa máy chủ riêng, xem README.md. Không cần khóa để thử ứng dụng.
+Món và giá chỉ để tham khảo. Hỏi quán về dị ứng trước khi đặt.
+
+5. Lịch trình và bản đồ
+Chọn Đi đâu? rồi tìm Vincom Plaza Hà Tĩnh. Mở Lịch trình, chọn thời gian,
+ngân sách ăn uống và số người. Có thể đổi điểm, lưu hoặc tải lịch về.
+Trong Khẩu vị, bật Chỉ quán khớp hai nguồn để thu hẹp gợi ý.
+Kiểm tra tên và địa chỉ chi nhánh trên Google Maps trước khi đi.
+Bảng Kiem-tra-Maps.csv ghi nguồn đối chiếu và liên kết tìm kiếm từng nơi.
+Bài viết có bộ lọc từ 30 đến 120 ngày. Nếu không có bài gốc, dùng Tìm lại
+qua Google hoặc Chép từ khóa. Mạng xã hội có thể yêu cầu đăng nhập.
+
+6. Ăn dọc đường
+Ở Khám phá, bấm Ăn dọc đường. Chọn điểm đầu, điểm cuối và quãng đường
+muốn đi vòng thêm. Chọn Xem tuyến rồi kiểm tra tên quán trên Maps.
+Khoảng cách và thời gian là ước tính theo đường thẳng.
+
+7. Đi cùng nhóm
+Trong Lịch trình, bấm Chỉnh giờ hoặc Chia sẻ lịch. Chép nội dung
+hoặc tải lịch gửi nhóm có Maps. Bản chia sẻ không kèm GPS hay sổ chi tiêu.
+Gửi lại nếu đổi lịch. Chọn Xuất lịch .ics bên dưới sơ đồ để nhập vào lịch.
+Mở Sổ chi tiêu, lưu lịch rồi nhấn vào số người để đặt tên thành viên.
+Thêm hóa đơn, chọn người trả và người tham gia, sau đó xem mục Chia tiền.
+Sổ được lưu cục bộ cùng lịch. Xóa lịch sẽ xóa sổ. Có thể tải bảng chia tiền
+trước khi xóa. Xem thêm README.md để biết cách dùng và các giới hạn.

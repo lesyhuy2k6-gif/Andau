@@ -1,0 +1,107 @@
+# ĂnĐâu
+
+Web tiếng Việt bằng React, Vite và Leaflet. Dữ liệu lưu sẵn gồm 953 quán gợi ý và 310 điểm đến thuộc 36 khu vực du lịch. Mỗi tỉnh, thành trong [danh sách 34 đơn vị cấp tỉnh](https://xaydungchinhsach.chinhphu.vn/chi-tiet-34-don-vi-hanh-chinh-cap-tinh-tu-12-6-2025-119250612141845533.htm) có ít nhất một khu vực. Hội An và Vũng Tàu có danh sách riêng. Phạm vi dữ liệu tập trung quanh các điểm đến, còn hạn chế ở vùng xa.
+
+## Chọn giúp tôi
+
+Nhấn **Chọn giúp tôi** trên trang chủ hoặc **Chọn giúp** ở thanh dưới điện thoại. Chọn mục đích, người đi cùng và mức tối đa mỗi người. Mặc định là Bất ngờ, Một mình, Thoải mái. Với Bạn bè hoặc Gia đình, chỉnh số người nếu cần. Giá cao nhất của một phần phải nằm trong ngân sách. Tính tiền theo một phần mỗi người, chưa gồm phụ phí. Ứng dụng giữ khẩu vị, bán kính và bộ lọc đang áp dụng, bỏ các quán đã biết là ngoài giờ, ưu tiên các món khác nhau rồi đề xuất tối đa 3 quán. Xem thêm khi còn quán khác.
+
+Thử **Ăn vặt → Bạn bè → 30k** tại Bảo tàng Hà Tĩnh, bán kính 3 km. **Đang mở cửa** và **Ăn đêm** yêu cầu có dữ liệu giờ, tính theo giờ Việt Nam. **Gần tôi** lọc trong phạm vi 1 km từ GPS hoặc mốc đã chọn. **Đang hot** dựa trên tên món được nhắc trong tiêu đề trong 120 ngày, không đo lượt đến quán.
+
+## Hộ chiếu ẩm thực
+
+Chọn **Check-in quán này** trong chi tiết. Dùng ảnh đại diện hoặc mục **Cá nhân** để xem bản đồ đã ghé, đánh dấu các món đã thử ở Hà Tĩnh và chia sẻ tổng số món cùng huy hiệu. Có bốn mốc 1, 5, 15 và 30 món. Check-in tại Hà Tĩnh tự cộng dấu cho tên món khớp trong thử thách. Nhấn lại tại quán để hoàn tác. Các dấu, lượt ghé và món đã lưu chỉ nằm trong trình duyệt trên thiết bị. Chế độ riêng tư hoặc thay đổi đường dẫn tệp có thể làm mất tiến độ. Đánh dấu điểm trên Lịch trình độc lập với check-in hộ chiếu.
+
+## Thử một hành trình
+
+1. Mở `AnDau.html` để dùng bản ngoại tuyến. Để chạy cả API, dùng Node.js 22.12 trở lên, chạy `node start.mjs` và mở http://127.0.0.1:5173. Không cần cài npm để dùng bản đã biên dịch.
+2. Chọn **Đi đâu?** rồi tìm Vincom Plaza Hà Tĩnh, ghim trên bản đồ hoặc cấp quyền định vị. Chọn bán kính và món cần tránh trong **Khẩu vị**. Bật **Chỉ quán khớp hai nguồn** nếu muốn ưu tiên độ tin cậy. Một số khu vực chưa có quán đạt tiêu chí này.
+3. Mở **Lịch trình**, chọn ngày đi, buổi hoặc 1–3 ngày, số người, phương tiện và ngân sách ăn uống mỗi người mỗi ngày. Đổi hoặc bỏ qua điểm dừng, đánh dấu đã ghé, lưu trên thiết bị hoặc tải tệp văn bản. Tổng tiền không gồm vé và phương tiện. Giờ, khoảng cách đường thẳng và thời gian di chuyển là ước tính. Kiểm tra lộ trình thực tế trong Maps.
+4. **Mở Maps** tra tên quán, địa chỉ nếu có và khu vực. Kiểm tra chi nhánh khớp trên bản đồ trước khi đi. Các tuyến nhiều điểm dùng tên địa điểm, tối đa ba điểm trung gian mỗi chặng. Ghim thủ công và GPS dùng tọa độ. Gửi tuyến qua Maps hoặc chia sẻ tệp hành trình có thể tiết lộ điểm xuất phát.
+
+**Thời gian rảnh** đặt giờ bắt đầu và kết thúc mỗi ngày, thay thế các giờ chỉnh tay. Xếp lịch tự động tính cả thời gian di chuyển đến từng điểm, 45 phút ăn uống hoặc 90 phút tham quan. Xếp hạng dựa trên khoảng cách tới điểm ngay trước và khả năng nối chặng sau, ưu tiên khẩu vị, ngân sách, món địa phương và quán đã lưu. Đây là tuyến ước tính theo đường thẳng, không tính giao thông hay lượt quay lại.
+
+## Độ tin cậy của địa điểm và bài viết
+
+- Bản 8 rà soát 1.181 hồ sơ OpenStreetMap. Trong danh sách gợi ý, 202 quán có tên và vị trí tương đồng giữa OpenStreetMap và Overture Maps trong phạm vi 80 m. Với 583 quán, đã so tọa độ với đường cùng tên, chênh lệch tối đa 95 m. Hai nhóm có thể trùng nhau. Khoảng cách đến đường không xác nhận đúng số nhà. Bật **Chỉ quán khớp hai nguồn** trong **Khẩu vị** để thu hẹp kết quả.
+- Danh sách xét duyệt trong `src/audit.json` gắn mã quán với tên gốc. Bản này ẩn hồ sơ thiếu địa chỉ, nguồn OpenStreetMap đơn lẻ trước 2024 và nhiều trường hợp sai đường hoặc trùng dữ liệu. Một số mốc như [Bảo tàng Hà Tĩnh](https://baotang.hatinh.gov.vn/) có tọa độ gần đúng. Hồ sơ [Bồng Lam Hải](https://www.openstreetmap.org/node/5372029209) và [Bánh Mướt Bà Huệ](https://www.openstreetmap.org/node/5372182984) từ 2018 thiếu căn cứ xác nhận chi nhánh nên đã được loại khỏi gợi ý. Việc loại khỏi danh sách không khẳng định quán đã đóng cửa.
+- 865 quán có số công khai và 102 quán có lịch đọc được. Chưa gọi kiểm tra các số. Giờ theo lịch có thể khác thực tế, nhất là ngày lễ. Ngày trên hồ sơ là ngày dữ liệu nguồn được cập nhật. Ảnh mặc định là minh họa. Tên, loại quán, giá và nguyên liệu ước tính chưa đủ xác nhận thực đơn hôm nay.
+- Thử **Hỏi AI** với “tìm món ăn có mực gần chợ Hà Tĩnh”. Trong phạm vi 3 km, ứng dụng chưa có xác nhận về món. Có thể gọi hỏi Nhà Hàng Đại Hương Biển ở 140 Hàm Nghi. Ứng dụng tách liên hệ này khỏi kết quả khớp món. Nếu hỏi thêm “xin số của quán”, trợ lý giữ đúng địa chỉ vừa nhắc. Nhập “quán này đã đóng cửa rồi” hoặc chọn **Báo sai thông tin** rồi chọn quán hoặc lý do để ẩn. Khôi phục trong **Khẩu vị → Hiện lại**. Thay đổi lưu trên trình duyệt, không sửa dữ liệu của mọi người.
+- Khi có khóa máy chủ `GOOGLE_PLACES_API_KEY` đã bật Places API (New), bản Node.js và Worker hỗ trợ **Đối chiếu Google Maps** trong chi tiết. Chỉ chấp nhận một kết quả duy nhất khớp tên, đường, số nhà nếu có và tọa độ trong 80 m. Kết quả báo đóng cửa được tách khỏi kết quả hoạt động. Chỉ dùng ảnh, giờ, đánh giá, chỗ đỗ xe, số điện thoại và Place ID tạm thời khi có kết quả hoạt động phù hợp. Google có thể tính phí, hãy đặt giới hạn sử dụng và giữ khóa trong kho bí mật của máy chủ. Bản HTML và bản web chưa cấu hình khóa dùng dữ liệu lưu sẵn. Kiểm thử tích hợp dùng phản hồi mô phỏng.
+- Chạy `node export-links.mjs` để tạo bảng CSV gồm 1.286 địa điểm, trong đó có 953 quán gợi ý, 23 hồ sơ chỉ để tra cứu liên hệ và 310 điểm đến. `node test-links.mjs` kiểm tra cú pháp, truy vấn và trình tự các chặng trên dữ liệu cục bộ. Chưa kiểm tra trực tiếp mọi kết quả do Google Maps trả về. Hãy đối chiếu tên và số nhà khi mở bản đồ.
+- **Bài viết** cho chọn 30, 60, 90 hoặc 120 ngày. Ứng dụng ẩn mục quá hạn, thiếu ngày hoặc có ngày tương lai. Bản đóng gói có 328 tiêu đề dự phòng còn hạn ngày 01/01/2027. Số mục còn hiệu lực giảm theo thời gian. Ngày do nguồn cung cấp có thể khác ngày đăng gốc. Với mục tự thêm, ngày do người dùng nhập.
+- `/api/discover` đọc RSS của Google Tin tức, Tuổi Trẻ và Thanh Niên. Khi không có đường dẫn gốc đáng tin cậy, dùng **Tìm lại qua Google** theo tiêu đề, khu vực, tên miền và mốc thời gian hoặc **Chép từ khóa**. Kết quả bên ngoài do công cụ tìm kiếm quyết định. Facebook và TikTok có thể yêu cầu đăng nhập hoặc gỡ bài. Bài tham khảo không xác nhận quán ở trong bán kính.
+- `/api/nearby` gửi tâm làm tròn đến 0,01 độ để tìm địa danh trên Wikipedia. Ô bản đồ trực tuyến phụ thuộc mạng và [điều khoản của OpenStreetMap](https://operations.osmfoundation.org/policies/tiles/). Có sơ đồ dự phòng cho 36 khu trung tâm. Khẩu vị, bài lưu, quán yêu thích và lịch đã lưu nằm trong bộ nhớ trình duyệt. Lịch đã lưu có thể chứa tọa độ GPS.
+
+## Ăn dọc đường
+
+Ở trang Khám phá, chọn **Ăn dọc đường**. Thử tuyến Bảo tàng Hà Tĩnh đến Sân vận động Hà Tĩnh. Có thể chọn mốc, GPS, ghim hoặc quán đã lưu làm điểm đầu và điểm cuối, sau đó đảo chiều. Nếu chọn hai khu vực khác nhau thì chỉ xét quán ở hai khu vực này. Trong cùng khu vực, tìm quanh đường nối hai điểm, độc lập với bán kính của trang Khám phá.
+
+**Vòng thêm** dùng khoảng cách từ điểm đầu qua quán đến điểm cuối trừ khoảng cách giữa hai điểm. Tất cả đều đo theo đường thẳng. Thời gian lấy độ dài hai đoạn chia cho tốc độ ước tính, chưa tính thời gian dừng, sông, chướng ngại và đường một chiều. Xác nhận địa chỉ, quãng đường và phương tiện trên Google Maps trước khi đi.
+
+Chọn loại quán hoặc đã lưu, lọc khẩu vị, giá mỗi người và quãng đường đi vòng. Bộ lọc giá xét mức cao nhất của khoảng dự kiến. Bấm **Xem tuyến** để xem sơ đồ và **Kiểm tra quán** để tra đúng tên chi nhánh.
+
+## Đổi giờ, chia sẻ và xuất lịch
+
+- **Đổi điểm** tìm theo tên, món hoặc đường và xếp theo quãng đường vòng giữa điểm trước và điểm sau. Các điểm còn lại được giữ khi đổi một điểm trong cùng lịch.
+- **Chỉnh giờ** áp dụng cho các khung trong ngày đang chọn. Mỗi khung ăn uống dành 45 phút, tham quan 90 phút, kể cả khung chưa có điểm. Chừa thêm thời gian di chuyển. Khi đổi buổi, số ngày hoặc bật tắt cà phê, ứng dụng dùng lại giờ gợi ý.
+- **Chia sẻ lịch** tạo liên kết chỉ xem khi chạy trên máy chủ HTTPS công khai. Người có liên kết biết khu vực, ngày giờ, phương tiện, điểm dừng và mốc xuất phát nếu là điểm tham quan có sẵn. Không kèm GPS, ghim riêng, khẩu vị, tên thành viên hoặc chi tiêu. Liên kết không tự cập nhật sau khi sửa lịch, không thể thu hồi từng bản đã gửi. Khi mở HTML hoặc chạy HTTP cục bộ, dùng **Chép nội dung** để gửi qua tin nhắn hoặc **Tải lịch gửi nhóm (.txt)** để kèm đường dẫn Maps. Bản HTTPS công khai dùng địa chỉ trang hiện tại.
+- Trong phần tổng kết dưới sơ đồ, bấm **Xuất lịch .ics** và tùy chọn nhắc trước 15 phút. Nhập tệp vào ứng dụng lịch hỗ trợ iCalendar. Giờ được quy đổi từ UTC+7, ứng dụng nhận có thể hiển thị theo múi giờ thiết bị. Sự kiện có liên kết tìm điểm dừng trên Maps. Nhập tệp nhiều lần có thể gây trùng. Kiểm tra nhắc giờ sau khi nhập.
+
+## Sổ chi tiêu
+
+Trong Lịch trình, chọn số người, mở **Sổ chi tiêu** và lưu lịch nếu được hỏi. Nhấn số người trong sổ để đổi tên hoặc thêm thành viên, tối đa 12 người. Danh sách trong sổ độc lập với số khách dùng để lên ngân sách. Gõ số tiền bằng đồng, chọn người trả và đánh dấu những ai cùng chia. Có thể chọn tên một điểm dừng để ghi nhanh. Chạm vào khoản đã ghi để sửa, dùng biểu tượng thùng rác để xóa.
+
+**Tổng hợp** hiển thị các nhóm chi phí, số đã trả và phần của từng người. **Chia tiền** gợi ý các khoản hoàn trả, không thực hiện chuyển tiền. Phần lẻ dưới một đồng được xử lý bằng cách chia các đồng dư cho những người đầu theo thứ tự trong nhóm được chọn. Chỉ các khoản ăn uống được so với ngân sách dự kiến. Sổ tự lưu trên thiết bị theo từng lịch. Dùng **Cập nhật lịch** để giữ thay đổi lịch trình. Khi xóa lịch trình, sổ đi kèm cũng bị xóa. Tệp **Tải bảng chia tiền** có tên và chi tiết hóa đơn. Chỉ gửi cho người cần xem.
+
+## Hỏi AI và tìm cà phê
+
+Với **Hỏi AI**, thử “Có 100k, đi 2 người, ăn tối gần Vincom Hà Tĩnh, không ăn cay, có chỗ để xe”. Ngân sách mặc định cho cả nhóm, trừ khi nói rõ “mỗi người”. Yêu cầu về chỗ đỗ xe cần thông tin từ Google đã tra trong phiên. Nếu thiếu, nhắn “Không cần chỗ để xe” để giữ các điều kiện khác. Nhóm nhiều người và truy vấn có chỗ đỗ xe dùng bộ lọc cục bộ ngay cả khi đã bật OpenAI.
+
+Nhấn **Hỏi AI**. Ví dụ, gửi “Ăn trưa gần sân vận động Hà Tĩnh dưới 50k”, rồi “không ăn tôm” và “món thứ hai có gì?”. **Cà phê gần quán** dùng quán đầu tiên trong câu trả lời gần nhất làm mốc, sau đó đề xuất lộ trình đi bộ qua quán ăn tới quán cà phê trên Google Maps. Muốn đi từ quán thứ hai, hỏi “món thứ hai” trước. Trợ lý dùng cùng vị trí, bán kính và khẩu vị với web. Điều kiện nhập trong chat chỉ áp dụng trong chat. Nút mũi tên vòng tròn xóa cuộc hội thoại, giữ vị trí và khẩu vị đã lưu. Tối đa 30 lượt được giữ trong bộ nhớ trang, tải lại để xóa.
+
+Ở trang Khám phá, chọn **Cà phê chill** để xem từng quán. Lọc Wi-Fi, ngoài trời hoặc máy lạnh theo các thẻ được ghi nhận trên OpenStreetMap. Khi thiếu thẻ, quán sẽ không hiện trong bộ lọc đó. Nên kiểm tra với quán về độ yên tĩnh, chỗ ngồi và giờ mở cửa. Có thể ghim điểm, dùng vị trí hiện tại, chuyển bản đồ, lưu quán, xem số điện thoại hoặc mở chỉ đường.
+
+Trợ lý cục bộ dùng bộ phân loại tiếng Việt và quy tắc trong `src/dialogue.js`. Với ngân sách trong chat, giá cao nhất của khoảng ước tính phải nằm trong mức đã nêu. Bộ lọc giá chi tiết sử dụng giá khởi điểm. Lọc nhanh Dưới 50k sử dụng cận trên của khoảng giá. Giá, nguyên liệu và món là gợi ý theo nhóm món. Thực đơn từng quán chưa được xác nhận. Không dựa vào chat để xác định món an toàn khi dị ứng.
+
+Nút micro hoạt động nếu trình duyệt hỗ trợ nhận giọng nói tiếng Việt. Bấm để nói, kiểm tra văn bản rồi gửi. Nút loa dùng giọng đọc của thiết bị. Trình duyệt có thể dùng dịch vụ bên ngoài để nhận giọng nói, cần Internet hoặc quyền micro. Có thể gõ câu hỏi khi không có các nút này.
+
+## Tùy chọn dùng OpenAI
+
+Bản HTML luôn dùng trợ lý cục bộ. Với bản chạy bằng Node.js, máy chủ đọc biến môi trường `OPENAI_API_KEY`. Nếu đã có khóa API, lưu trong biến môi trường riêng trên máy và chạy lại `node start.mjs`. Trên PowerShell, có thể nhập ẩn trong phiên làm việc bằng lệnh sau.
+
+```powershell
+$env:OPENAI_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host -AsSecureString 'OpenAI API key')).Password
+node start.mjs
+```
+
+Khi kết thúc, dùng `Remove-Item Env:OPENAI_API_KEY` trong phiên này. Không thêm khóa vào HTML, mã nguồn, ZIP, biến VITE_* hay tin nhắn. Trên máy chủ Worker, cấu hình cùng tên biến qua kho bí mật máy chủ. Hạn chế truy cập và đặt giới hạn chi phí trước khi chia sẻ dịch vụ.
+
+Khi bật OpenAI, mô hình chỉ chọn một thẻ có sẵn và loại thông tin cần trả lời. Ứng dụng lấy dữ liệu từ thẻ đó để tránh phát sinh tên quán, số điện thoại hay giá do mô hình tự viết. Tuyến `/api/chat` sử dụng Responses API với gpt-4.1-mini và store=false. Yêu cầu gửi câu hỏi, tối đa ba lượt hội thoại gần đây, bộ lọc và thông tin các gợi ý, có thể gồm tên địa điểm. Chat không tự gửi tọa độ GPS. Dịch vụ tính phí theo tài khoản API. Nếu thiếu khóa hoặc dịch vụ không trả lời, bộ gợi ý trên thiết bị vẫn hoạt động. Kiểm thử máy chủ dùng phản hồi mô phỏng, không cần khóa.
+
+## Phát triển trên máy
+
+Dùng Node.js 22.12 trở lên và npm. Trong thư mục dự án, chạy lần lượt các lệnh sau.
+
+```sh
+npm ci
+npm run dev
+```
+
+Mở địa chỉ mà Vite in ra. Trình duyệt yêu cầu HTTPS hoặc localhost để cấp quyền định vị. Có thể chọn một điểm trong danh sách hoặc ghim trực tiếp trên bản đồ.
+
+Dùng `npm run build` để tạo thư mục `dist`. Cần có máy chủ hỗ trợ các tuyến API bên dưới để cập nhật dữ liệu trực tuyến. Lệnh `npm run preview` cho phép kiểm tra bản đã biên dịch trên máy.
+
+## Đóng gói và kiểm tra
+
+- Dùng `npm run test:accuracy` để kiểm tra dữ liệu, điều kiện hội thoại, phản hồi sai địa chỉ, ẩn và khôi phục trên các màn hình rộng 320, 390 và 1366 px. Cần cài Chromium và đặt CHROME_PATH nếu khác vị trí mặc định.
+
+- `node test-group.mjs` kiểm tra các tuyến dọc đường, liên kết chia sẻ, giờ sự kiện, dữ liệu riêng và phép chia hóa đơn. `npm run test:group` chạy thêm hai bài kiểm tra giao diện bằng Playwright trên bản HTML đã tạo.
+
+- `npm run package` tạo tài nguyên trong `dist` và Worker ESM trong `worker-build/server/index.js`, rồi chạy kiểm tra máy chủ, hội thoại, bản đồ và lịch trình. Sau khi sửa mã, chạy lại lệnh này trước khi dùng `node start.mjs`.
+- `npm run html` tạo lại bản ngoại tuyến. Dùng `node test-local.mjs`, `node test-chat.mjs` và `npm run test:travel` với Chromium. Biến `CHROME_PATH` chỉ đến tệp trình duyệt. Trên Linux có thể chạy thêm `BASE_URL=http://127.0.0.1:5173 npm test` và `BASE_URL=http://127.0.0.1:5173 node test-trip.mjs` khi máy chủ đang chạy.
+- `src/regions.json` và `src/data.js` chứa địa điểm và mã đã lưu. Giữ nguyên thứ tự các mục hiện có khi cập nhật. Cập nhật danh sách loại trừ và hồ sơ trong `src/audit.json` khi xét duyệt địa chỉ. Khi bổ sung khu vực, cập nhật cả discover.mjs, src/travel.js, sơ đồ dự phòng và bài kiểm thử.
+
+## Ghi công
+
+Dữ liệu địa lý và sơ đồ đường phố từ [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) theo [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Dữ liệu Places từ [Overture Maps Foundation](https://overturemaps.org/attribution/), bản 2026-12-16, các mục sử dụng theo [CDLA Permissive 2.0](public/licenses/CDLA-Permissive-2.0.txt). Biểu tượng từ [Twemoji](https://github.com/twitter/twemoji) của Twitter và cộng tác viên theo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Phông chữ Be Vietnam Pro và Nunito đóng gói qua Fontsource. Ảnh món ăn và cảnh quan là minh họa tạo bằng AI.
