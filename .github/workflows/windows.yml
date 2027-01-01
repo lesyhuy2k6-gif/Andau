@@ -35,9 +35,9 @@ jobs:
               if ($server.HasExited) { throw "Trình khởi chạy đã dừng với mã $($server.ExitCode)" }
               if ((Get-Date) -gt $deadline) { throw 'Hết thời gian chờ Vite' }
               Start-Sleep -Seconds 2
-              try { $home = Invoke-WebRequest "$url/" -TimeoutSec 5 } catch { $home = $null }
-            } until ($home)
-            if ($home.Content -notmatch '/src/main.jsx') { throw 'Sai trang chủ' }
+              try { $homeResponse = Invoke-WebRequest "$url/" -TimeoutSec 5 } catch { $homeResponse = $null }
+            } until ($homeResponse)
+            if ($homeResponse.Content -notmatch '/src/main.jsx') { throw 'Sai trang chủ' }
             $entry = Invoke-WebRequest "$url/src/main.jsx"
             if ($entry.StatusCode -ne 200) { throw 'Lỗi tải mã ứng dụng' }
             $chat = Invoke-RestMethod "$url/api/chat"
