@@ -1,3 +1,4 @@
+import { mediaUrl } from './hosting.js'
 import audit from './audit.json' with { type: 'json' }
 import evidence from './evidence.json' with { type: 'json' }
 // Coordinates derived from OpenStreetMap, © OpenStreetMap contributors (ODbL).
@@ -413,5 +414,5 @@ export function foodImage(id, name) {
       : id === 19
         ? '/icons/1f372.svg'
         : '/images/' + id + '.webp'
-  return globalThis.localMedia?.[path] || path
+  return mediaUrl(path)
 }

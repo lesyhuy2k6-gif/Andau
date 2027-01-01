@@ -1,3 +1,4 @@
+import { hasServer, mediaUrl } from './hosting.js'
 import { reasons } from './requests.js'
 import { live } from './facts.js'
 import { mapSearch, searchNearby } from './maps.js'
@@ -46,7 +47,7 @@ function Choice({ food: f, open }) {
             <Coffee size={25} />
           </span>
         ) : (
-          <img alt="" src={window.localMedia?.[image] || image} />
+          <img alt="" src={image} />
         )}
         <span>
           <b>{f.id === 11 ? f.shop : f.name}</b>
@@ -136,7 +137,7 @@ export default function Chat({
   const visible = active && !modal
   const last = history.at(-1)
   useEffect(() => {
-    if (!active || window.localMedia) return
+    if (!active || !hasServer()) return
     const ctrl = new AbortController()
     fetch('/api/chat', { signal: ctrl.signal })
       .then((r) => r.json())
@@ -428,7 +429,7 @@ export default function Chat({
             <div className="talk-log" role="log" ref={log}>
               {!history.length ? (
                 <div className="welcome">
-                  <img alt="" src={window.localMedia?.['/bowl.svg'] || '/bowl.svg'} />
+                  <img alt="" src={mediaUrl('/bowl.svg')} />
                   <h2>Hôm nay bạn muốn ăn gì?</h2>
                   <p>Kể mình nghe bạn thích món gì, muốn chi bao nhiêu hoặc đang kiêng gì nhé.</p>
                   <div>

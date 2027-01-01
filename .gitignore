@@ -1,5 +1,6 @@
 node_modules/
 dist/
+pages-dist/
 .env*
 worker-build/
 .DS_Store

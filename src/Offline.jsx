@@ -11,10 +11,9 @@ function ready(worker) {
     check()
   })
 }
-const workerUrl = new URL(
-  '/offline.js',
-  location.href.startsWith('http') ? location.href : 'https://localhost/',
-).href
+const scope = new URL('./', location.href.startsWith('http') ? location.href : 'https://localhost/')
+const workerUrl = new URL('offline.js', scope).href
+const prefix = scope.pathname === '/' ? 'andau-shell-' : 'andau-site:' + scope.pathname + ':'
 const ours = (reg) =>
   reg && [reg.active, reg.installing, reg.waiting].some((w) => w?.scriptURL === workerUrl)
 export default function Offline() {
@@ -32,13 +31,9 @@ export default function Offline() {
   useEffect(() => {
     if (!supported) return
     navigator.serviceWorker
-      .getRegistration('/')
+      .getRegistration(scope.href)
       .then(async (reg) => {
-        if (
-          ours(reg) &&
-          reg.active &&
-          (await caches.keys()).some((k) => k.startsWith('andau-shell-'))
-        )
+        if (ours(reg) && reg.active && (await caches.keys()).some((k) => k.startsWith(prefix)))
           mark(true)
       })
       .catch(() => {})
@@ -48,20 +43,20 @@ export default function Offline() {
     wait(true)
     msg('Đang tải dữ liệu và sơ đồ đường phố…')
     try {
-      const current = await navigator.serviceWorker.getRegistration('/')
+      const current = await navigator.serviceWorker.getRegistration(scope.href)
       if (current && !ours(current)) {
         msg('Trang đã có bộ nhớ ngoại tuyến khác. Giữ nguyên cấu hình hiện tại.')
         return
       }
-      const reg = await navigator.serviceWorker.register('/offline.js', {
-        scope: '/',
+      const reg = await navigator.serviceWorker.register(workerUrl, {
+        scope: scope.href,
         updateViaCache: 'none',
       })
       if (current) await reg.update()
       const worker = reg.installing || reg.waiting || reg.active
       if (!worker) throw Error()
       await ready(worker)
-      if (!(await caches.keys()).some((k) => k.startsWith('andau-shell-'))) throw Error()
+      if (!(await caches.keys()).some((k) => k.startsWith(prefix))) throw Error()
       mark(true)
       msg('Đã lưu. Mở lại trang chủ để dùng phiên bản vừa tải.')
     } catch {
@@ -73,12 +68,10 @@ export default function Offline() {
   async function remove() {
     wait(true)
     try {
-      const reg = await navigator.serviceWorker.getRegistration('/')
+      const reg = await navigator.serviceWorker.getRegistration(scope.href)
       if (ours(reg)) await reg.unregister()
       const keys = await caches.keys()
-      await Promise.all(
-        keys.filter((k) => k.startsWith('andau-shell-')).map((k) => caches.delete(k)),
-      )
+      await Promise.all(keys.filter((k) => k.startsWith(prefix)).map((k) => caches.delete(k)))
       mark(false)
       ask(false)
       msg('Đã gỡ bản ngoại tuyến. Sổ tay và chuyến đi vẫn còn.')
@@ -96,7 +89,9 @@ export default function Offline() {
       </summary>
       <p>
         Tải khoảng 6 MB vào trình duyệt. Khi mất mạng, mở lại trang chủ để tìm món, xem sơ đồ và
-        dùng sổ tay. Google Maps, tin mới và AI đọc ảnh cần Internet.
+        dùng sổ tay. Google Maps cần Internet.
+        {import.meta.env.MODE === 'pages' &&
+          ' Bản web tĩnh dùng dữ liệu lưu sẵn và nhận thực đơn dạng chữ.'}
       </p>
       <div className="toolRow">
         {!confirm && (

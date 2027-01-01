@@ -1,4 +1,8 @@
-// cacheName and paths are generated during the build. Cache only compiled files.
+// version and assets are generated during the build. Keep each project in its own scope.
+const base = new URL(self.registration.scope).pathname
+const prefix = base === '/' ? 'andau-shell-' : 'andau-site:' + base + ':'
+const cacheName = prefix + version
+const paths = assets.map((file) => base + file)
 // Never intercept API calls, uploads, queries, third-party content or map tiles.
 const allowed = new Set(paths)
 self.addEventListener('install', (event) => {
@@ -26,7 +30,7 @@ self.addEventListener('activate', (event) => {
       const keys = await caches.keys()
       await Promise.all(
         keys
-          .filter((key) => key.startsWith('andau-shell-') && key !== cacheName)
+          .filter((key) => key.startsWith(prefix) && key !== cacheName)
           .map((key) => caches.delete(key)),
       )
       await self.clients.claim()
@@ -43,7 +47,7 @@ self.addEventListener('fetch', (event) => {
     req.headers.has('range')
   )
     return
-  const name = url.pathname === '/' ? '/index.html' : url.pathname
+  const name = url.pathname === base ? base + 'index.html' : url.pathname
   if (!allowed.has(name)) return
   event.respondWith(
     (async () => {

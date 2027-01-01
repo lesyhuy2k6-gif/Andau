@@ -1,3 +1,4 @@
+import { hasServer } from './hosting.js'
 import { foodImage } from './data.js'
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import {
@@ -163,7 +164,7 @@ export function useStories(city, topic, active) {
   useEffect(() => {
     if (!active) return
     const controller = new AbortController()
-    if (!/^https?:$/.test(location.protocol)) {
+    if (!hasServer()) {
       set({ mode: 'offline', rows: [] })
       return
     }
@@ -204,7 +205,7 @@ export function useStories(city, topic, active) {
 export function useNearby(place, radius, active) {
   const [extras, set] = useState([])
   useEffect(() => {
-    if (!active || !/^https?:$/.test(location.protocol)) return
+    if (!active || !hasServer()) return
     const ctrl = new AbortController()
     set([])
     const [lat, lng] = place.point.map((n) => n.toFixed(2))

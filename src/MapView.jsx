@@ -1,3 +1,4 @@
+import { mediaUrl } from './hosting.js'
 import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -53,7 +54,7 @@ export default function MapView({
     const pane = map.createPane('local')
     pane.style.zIndex = 150
     if (L.latLngBounds(bounds).pad(0.2).contains(place.point))
-      L.imageOverlay('/map' + place.city + '.svg', bounds, { pane: 'local' }).addTo(map)
+      L.imageOverlay(mediaUrl('/map' + place.city + '.svg'), bounds, { pane: 'local' }).addTo(map)
     const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',

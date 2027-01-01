@@ -5,8 +5,8 @@ const media=Object.fromEntries(['images','icons'].flatMap(folder=>fs.readdirSync
 const output=await build({
  logLevel:'error',
  plugins:[{name:'portable',enforce:'pre',transform(s,id){
- if(id.endsWith('/main.jsx')||id.endsWith('/Explore.jsx'))return s.replace("const MapView = lazy(() => import('./MapView'))","import MapView from './MapView'").replaceAll("src={'/images/' + f.id + '.webp'}","src={window.localMedia['/images/' + f.id + '.webp']}").replace("src={'/icons/' + icon + '.svg'}","src={window.localMedia['/icons/' + icon + '.svg']}").replace(/src="(\/(?:avatar|bowl)\.svg)"/g,"src={window.localMedia['$1']}")
- if(id.endsWith('/MapView.jsx'))return s.replace("'/map' + place.city + '.svg'","window.localMedia['/map' + place.city + '.svg']").replace(/const tiles = L\.tileLayer[\s\S]+?const plain =/,"map.attributionControl.addAttribution('© OpenStreetMap'); map.setMinZoom(8);map.setMaxZoom(18);const plain =")
+ if(id.endsWith('/main.jsx'))return s.replace("const MapView = lazy(() => import('./MapView'))","import MapView from './MapView'")
+ if(id.endsWith('/MapView.jsx'))return s.replace(/const tiles = L\.tileLayer[\s\S]+?const plain =/,"map.attributionControl.addAttribution('© OpenStreetMap'); map.setMinZoom(8);map.setMaxZoom(18);const plain =")
  }}],
  build:{write:false,cssCodeSplit:false,modulePreload:false,assetsInlineLimit:1000000,rolldownOptions:{input:'src/main.jsx',output:{format:'iife'}}}
 })

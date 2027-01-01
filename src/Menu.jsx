@@ -1,3 +1,4 @@
+import { hasServer } from './hosting.js'
 import React, { useEffect, useState, useRef } from 'react'
 import {
   Camera,
@@ -54,7 +55,7 @@ function PhotoReader({ append }) {
   const [busy, wait] = useState(false)
   const [status, say] = useState('')
   useEffect(() => {
-    if (window.localMedia || !location.protocol.startsWith('http') || !window.createImageBitmap)
+    if (!hasServer() || !window.createImageBitmap)
       return
     const ctrl = new AbortController()
     fetch('/api/chat', { signal: ctrl.signal })

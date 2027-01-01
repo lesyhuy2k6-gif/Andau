@@ -1,3 +1,4 @@
+import { hasServer, mediaUrl } from './hosting.js'
 import Menu from './Menu'
 import { Library, TastePanel } from './Journal'
 import { recentKeys } from './notebook.js'
@@ -507,7 +508,7 @@ function App({ initialTab = 0, initialPlace = locations[0][0] }) {
     const resize = () => smallScreen(window.innerWidth <= 760)
     window.addEventListener('resize', resize)
     const t = setInterval(() => tick(Date.now()), 30000)
-    if (!window.localMedia && location.protocol.startsWith('http'))
+    if (hasServer())
       fetch('/api/places')
         .then((r) => (r.ok ? r.json() : {}))
         .then((d) => allowPlaces(!!d.enabled))
@@ -733,7 +734,7 @@ function App({ initialTab = 0, initialPlace = locations[0][0] }) {
       <header>
         <div className="wrap bar">
           <button className="brand" onClick={() => nav(0)}>
-            <img src="/bowl.svg" alt="" />
+            <img src={mediaUrl('/bowl.svg')} alt="" />
             ĂnĐâu
           </button>
           <nav>
@@ -761,7 +762,7 @@ function App({ initialTab = 0, initialPlace = locations[0][0] }) {
               aria-label="Hộ chiếu ẩm thực"
               onClick={() => show('account')}
             >
-              <img src="/avatar.svg" alt="" />
+              <img src={mediaUrl('/avatar.svg')} alt="" />
             </button>
           </div>
         </div>
@@ -928,7 +929,7 @@ function App({ initialTab = 0, initialPlace = locations[0][0] }) {
                       {i === 8 ? (
                         <Coffee size={18} color={cafes ? 'currentColor' : '#a56435'} />
                       ) : icon ? (
-                        <img src={'/icons/' + icon + '.svg'} alt="" />
+                        <img src={mediaUrl('/icons/' + icon + '.svg')} alt="" />
                       ) : (
                         <LayoutGrid size={18} />
                       )}{' '}

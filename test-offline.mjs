@@ -2,9 +2,43 @@ import { createServer } from 'node:http'
 import { chromium } from 'playwright'
 import { once } from 'node:events'
 import assert from 'node:assert/strict'
-import app from './worker-build/server/index.js'
+import fs from 'node:fs'
+import path from 'node:path'
+
+const pages = process.argv.includes('--pages')
+const base = pages ? '/Andau/' : '/'
+const cachePrefix = pages ? 'andau-site:/Andau/:' : 'andau-shell-'
+const app = pages ? null : (await import('./worker-build/server/index.js')).default
+const missed = new Set()
+const types = {
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.html': 'text/html',
+  '.webmanifest': 'application/manifest+json',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.woff2': 'font/woff2',
+  '.txt': 'text/plain',
+}
 
 const server = createServer(async (req, res) => {
+  if (pages) {
+    const url = new URL(req.url, 'http://localhost').pathname
+    const file = url === base ? 'index.html' : url.slice(base.length)
+    const full = path.join('pages-dist', file)
+    if (
+      !url.startsWith(base) ||
+      file.includes('..') ||
+      !types[path.extname(file)] ||
+      !fs.existsSync(full)
+    ) {
+      missed.add(url)
+      return res.writeHead(404).end()
+    }
+    res.writeHead(200, { 'Content-Type': types[path.extname(file)] })
+    return fs.createReadStream(full).pipe(res)
+  }
   if (req.url.startsWith('/api/')) return res.writeHead(503).end()
   const response = await app.fetch(new Request('http://127.0.0.1' + req.url))
   res.writeHead(response.status, Object.fromEntries(response.headers))
@@ -28,7 +62,25 @@ try {
     await p.click('.avatar')
     await p.click('.offlineCard summary')
   }
-  await p.goto(host)
+  await p.goto(host + base)
+  await p.waitForSelector('article')
+  if (pages) {
+    await p.evaluate(async () => {
+      await Promise.all(
+        [...document.images].map((i) => {
+          i.loading = 'eager'
+          return i.decode()
+        }),
+      )
+      await document.fonts.ready
+      await caches.open('andau-site:/other/:sentinel')
+    })
+    await p.click('.ask-ai')
+    await action('Đọc thực đơn')
+    await p.keyboard.press('Escape')
+    await p.waitForSelector('.talk')
+    await p.keyboard.press('Escape')
+  }
   assert.equal(
     await p.evaluate(() => navigator.serviceWorker.getRegistrations().then((x) => x.length)),
     0,
@@ -39,12 +91,12 @@ try {
     document.querySelector('.offlineCard small')?.textContent.includes('Đã lưu.'),
   )
   await p.waitForFunction(() => !!navigator.serviceWorker.controller)
-  const paths = await p.evaluate(async () => {
-    const key = (await caches.keys()).find((k) => k.startsWith('andau-shell-'))
+  const paths = await p.evaluate(async (prefix) => {
+    const key = (await caches.keys()).find((k) => k.startsWith(prefix))
     return (await (await caches.open(key)).keys()).map((r) => new URL(r.url).pathname)
-  })
-  assert(paths.includes('/index.html') && paths.includes('/map0.svg'))
-  assert(!paths.some((p) => p.startsWith('/api/') || p.includes('.zip')))
+  }, cachePrefix)
+  assert(paths.includes(base + 'index.html') && paths.includes(base + 'map0.svg'))
+  assert(paths.every((p) => p.startsWith(base) && !p.includes('/api/') && !p.includes('.zip')))
   await ctx.setOffline(true)
   await p.reload()
   await p.click('.meetEntry')
@@ -69,10 +121,15 @@ try {
   )
   assert.equal(
     await p.evaluate(
-      async () => (await caches.keys()).filter((k) => k.startsWith('andau-shell-')).length,
+      async (prefix) => (await caches.keys()).filter((k) => k.startsWith(prefix)).length,
+      cachePrefix,
     ),
     0,
   )
+  if (pages) {
+    assert(await p.evaluate(() => caches.has('andau-site:/other/:sentinel')))
+    assert.deepEqual([...missed], [])
+  }
   assert.deepEqual(errors, [])
   console.log(
     'Opt-in offline install, ' +
