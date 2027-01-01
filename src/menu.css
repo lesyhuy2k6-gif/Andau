@@ -1,0 +1,203 @@
+.orderSheet {
+  --pine: #125d4b;
+  --subtle: #e5e3db;
+  --mist: #eef7f2;
+}
+.orderSheet .dialog-head {
+  flex: none;
+  margin-bottom: 14px;
+}
+.orderPane {
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: 14px;
+  padding: 1px 4px 12px 0;
+  scrollbar-width: thin;
+}
+.orderPane small,
+.orderTotal small {
+  display: block;
+  font-size: 12px;
+  color: #665f54;
+  line-height: 1.6;
+  margin: 6px 0;
+}
+.menuIntro,
+.orderTotal {
+  border-radius: 16px;
+  padding: 16px;
+  background: #eef7f2;
+  color: #125d4b;
+}
+.menuIntro,
+.menuHead,
+.orderLine,
+.orderStepper,
+.orderStepper button,
+.menuPhoto > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.menuIntro {
+  align-items: flex-start;
+  line-height: 1.5;
+}
+.menuIntro small,
+.orderTotal small {
+  margin: 3px 0 0;
+}
+.menuPhoto img {
+  display: block;
+  margin: 10px auto;
+  max-height: 230px;
+  max-width: 100%;
+  border-radius: 10px;
+}
+.menuPhoto > button,
+.menuHead button {
+  min-height: 42px;
+  color: var(--pine);
+  font-weight: 600;
+  font-size: 13px;
+}
+.menuLabel,
+.orderFields label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 12px;
+}
+.orderPane textarea,
+.orderFields input {
+  width: 100%;
+  display: block;
+  margin: 7px 0 10px;
+  padding: 11px;
+  font:
+    400 16px/1.55 'Be Vietnam Pro',
+    sans-serif;
+  border-radius: 12px;
+  border: 1px solid #d6d5ce;
+  resize: vertical;
+  background: white;
+}
+.orderPane textarea[readonly] {
+  font-size: 14px;
+}
+.orderPane .toolRow button {
+  flex: 1 0 auto;
+}
+.orderPane .toolRow .goMenu {
+  background: var(--pine);
+  color: white;
+  border-color: var(--pine);
+}
+.orderPane button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.orderPane .toolRow [aria-label] {
+  flex: 0 0 auto;
+}
+.menuHead,
+.orderLine {
+  justify-content: space-between;
+}
+.orderFields {
+  display: grid;
+  grid-template-columns: 0.7fr 1.3fr;
+  gap: 10px;
+}
+.orderFields input {
+  margin-bottom: 0;
+}
+.orderWarning,
+.orderPane p[role] {
+  background: #fff4e1;
+  padding: 10px 13px;
+  font-size: 12px;
+  line-height: 1.6;
+  border-radius: 12px;
+  color: #874113;
+  overflow-wrap: anywhere;
+  margin: 10px 0;
+}
+.orderPane summary {
+  cursor: pointer;
+}
+.orderPane .tasteCheck {
+  gap: 7px;
+}
+.orderPane .tasteCheck input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--pine);
+}
+.orderLine {
+  border-top: 1px solid #e9e6de;
+  padding: 13px 5px;
+  overflow-wrap: anywhere;
+}
+.orderLine small {
+  margin: 3px 0;
+}
+.orderLine select {
+  font: inherit;
+  font-size: 12px;
+  padding: 6px;
+  border-radius: 9px;
+  background: white;
+  color: #485648;
+  border: 1px solid var(--subtle);
+}
+.orderLine.included {
+  background: #f6faf6;
+}
+.orderLine .orderFlag {
+  color: #ad3309;
+  font-weight: 600;
+}
+.orderStepper {
+  gap: 4px;
+  flex: none;
+}
+.orderStepper b {
+  width: 22px;
+  text-align: center;
+}
+.orderStepper button {
+  border-radius: 50%;
+  width: 37px;
+  height: 37px;
+  background: white;
+  border: 1px solid #a7c8bb;
+  color: var(--pine);
+  justify-content: center;
+}
+.orderTotal {
+  margin-top: 8px;
+  padding: 12px 14px;
+}
+.orderTotal.over {
+  background: #ffeee6;
+  color: #a03213;
+}
+.receipt {
+  padding-top: 10px;
+}
+@media (max-width: 480px) {
+  .orderSheet .dialog-content {
+    padding: 16px;
+  }
+  .orderSheet .dialog-head h2 {
+    font-size: 21px;
+  }
+  .orderLine {
+    font-size: 13px;
+  }
+  .orderPane .toolRow button {
+    font-size: 12px;
+    padding: 9px;
+  }
+}

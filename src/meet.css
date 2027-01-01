@@ -1,0 +1,396 @@
+.homeTools {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.homeTools button {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 17px 16px;
+  text-align: left;
+  border-radius: 18px;
+  margin: 0;
+  font-size: 15px;
+  background: #fff4e9;
+  color: #843710;
+  border: 1px solid #ffe0c1;
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+.homeTools button > svg:first-child {
+  padding: 8px;
+  border-radius: 14px;
+  background: #ffffffcc;
+  height: 41px;
+  width: 41px;
+}
+.homeTools button > svg:last-child {
+  width: 18px;
+}
+.homeTools .meetEntry {
+  color: #115847;
+  background: #edf7f0;
+  border-color: #d2e9da;
+}
+.homeTools .tasteEntry {
+  color: #813a39;
+  background: #fff0ec;
+  border-color: #fbdcd5;
+}
+.homeTools button span {
+  flex: 1;
+}
+.homeTools button small {
+  color: #5c554f;
+  font-size: 12px;
+  display: block;
+  line-height: 1.45;
+  margin-top: 3px;
+}
+@media (hover: hover) {
+  .homeTools button:hover {
+    box-shadow: 0 6px 17px #40382812;
+    transform: translateY(-2px);
+  }
+}
+@media (max-width: 1000px) {
+  .homeTools button {
+    padding: 13px 10px;
+    gap: 9px;
+    font-size: 14px;
+  }
+  .homeTools button > svg:last-child {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .homeTools {
+    gap: 7px;
+    margin: 14px 0 0;
+  }
+  .homeTools button {
+    flex-direction: column;
+    text-align: center;
+    justify-content: flex-start;
+    gap: 6px;
+    border-radius: 16px;
+    padding: 10px 2px 12px;
+    font-size: clamp(11px, 3vw, 13px);
+    line-height: 1.35;
+  }
+  .homeTools button > svg:first-child {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    padding: 7px;
+  }
+  .homeTools button small {
+    display: none;
+  }
+  .homeTools + .quickbar {
+    margin-top: 14px;
+  }
+}
+.meetSheet {
+  width: min(calc(100% - 28px), 590px);
+}
+.meetSheet select {
+  font: inherit;
+  border: 1px solid #e3e0d9;
+  background: white;
+  min-width: 0;
+  min-height: 41px;
+  border-radius: 11px;
+  padding: 8px;
+  color: #29261f;
+  cursor: pointer;
+}
+.meetBody {
+  font-size: 13px;
+}
+.travelers {
+  margin: 13px 0 10px;
+}
+.traveler,
+.meetLeg {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 110px auto;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.traveler > span,
+.meetPicks button > span,
+.meetLeg > span {
+  border-radius: 50%;
+  color: #125c48;
+  background: #e7f5ed;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: bold;
+}
+.traveler button,
+.addPerson,
+.meetCount button,
+.showMeetMap,
+.meetPoll summary,
+.meetLeg a,
+.meetName button,
+.pollResult button,
+.meetMethods button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--pine);
+  min-height: 40px;
+}
+.traveler button {
+  width: 32px;
+  color: #8e4831;
+}
+.addPerson {
+  margin-left: 30px;
+  padding: 0 10px;
+}
+.meetSettings,
+.meetMethods {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.meetSettings label {
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #5b544b;
+}
+.meetSettings select {
+  font-weight: 400;
+  width: 100%;
+}
+.meetMethods {
+  padding: 4px;
+  gap: 2px;
+  background: #f5f3ef;
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+.meetMethods button {
+  padding: 5px 3px;
+  line-height: 1.2;
+  color: var(--muted);
+  border-radius: 10px;
+}
+.meetMethods button[aria-pressed='true'] {
+  background: var(--pine);
+  color: #fff;
+}
+.meetCount,
+.meetName {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.meetCount {
+  margin: 10px 0 4px;
+}
+.meetPicks {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+.meetPicks button {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 10px;
+  background: white;
+  text-align: left;
+  border: 1px solid var(--subtle);
+  padding: 12px;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.meetPicks button div:last-child {
+  text-align: right;
+}
+.meetPicks button[aria-pressed='true'] {
+  background: #f0f9f4;
+  border-color: #6ca992;
+  color: #104b3c;
+}
+.meetPicks button[aria-pressed='true'] > span {
+  background: var(--pine);
+  color: white;
+}
+.meetPicks small {
+  margin: 0;
+}
+.meetPoll {
+  padding: 3px 12px;
+  margin: 12px 0 16px;
+  border: 1px solid #ffe0c1;
+  background: #fffbf4;
+  border-radius: 12px;
+}
+.meetPoll summary {
+  cursor: pointer;
+  color: #944819;
+  justify-content: flex-start;
+}
+.meetPoll summary::after {
+  content: '+';
+  font-size: 18px;
+  margin-left: auto;
+}
+.meetPoll[open] summary::after {
+  content: '−';
+}
+.meetPoll label {
+  display: grid;
+  align-items: center;
+  gap: 8px;
+  grid-template-columns: auto minmax(0, 1fr);
+  margin: 9px 0;
+}
+.pollResult {
+  padding-bottom: 8px;
+  line-height: 1.6;
+}
+.meetName button:first-child {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 12px;
+  text-align: left;
+  color: inherit;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.meetName small {
+  font-weight: 400;
+}
+.meetChoice {
+  border-top: 1px solid var(--subtle);
+  padding-top: 15px;
+  margin-top: 12px;
+}
+.meetHeart {
+  background: #fff1e9;
+  width: 40px;
+  border-radius: 50%;
+}
+.meetName .meetHeart {
+  color: #b33912;
+}
+.meetTotal {
+  padding: 12px 0;
+}
+.meetTotal b {
+  color: var(--papaya);
+  font-size: 16px;
+}
+.meetLegs {
+  border-radius: 14px;
+  background: #f9f8f5;
+  padding: 14px;
+}
+.meetLeg {
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 10px;
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+.meetLeg:last-child {
+  margin-bottom: 0;
+}
+.meetLeg a {
+  flex-direction: column;
+  font-size: 12px;
+  min-width: 45px;
+  text-decoration: none;
+  gap: 3px;
+}
+.meetTrack {
+  height: 6px;
+  background: #e5e9e3;
+  border-radius: 6px;
+  margin: 7px 0;
+}
+.meetTrack i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: #328169;
+}
+.showMeetMap {
+  margin: 5px auto;
+}
+.meetMap .mapbox {
+  height: 240px;
+}
+.meetSheet .tasteEmpty {
+  margin-top: 18px;
+}
+.meetSheet .tasteEmpty button {
+  margin: 12px 0;
+}
+@media (max-width: 500px) {
+  .meetBody {
+    padding-right: 0;
+  }
+  .traveler {
+    grid-template-columns: 22px minmax(0, 1fr) 85px auto;
+    gap: 4px;
+  }
+  .traveler button {
+    width: 26px;
+  }
+  .traveler select,
+  .meetSettings select {
+    font-size: 12px;
+    padding: 7px 1px 7px 5px;
+  }
+  .meetSettings,
+  .meetMethods {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .meetPicks button {
+    padding: 9px;
+    gap: 7px;
+  }
+  .meetPicks small {
+    font-size: 11px;
+  }
+  .meetLegs {
+    padding: 12px 8px;
+  }
+  .meetName button:first-child {
+    font-size: 14px;
+  }
+}
+@media (max-width: 360px) {
+  .homeTools .pairEntry b {
+    font-size: 10px;
+  }
+  .find-tools .find {
+    padding: 0 6px;
+    gap: 3px;
+    white-space: nowrap;
+  }
+  .find-tools .find svg {
+    display: none;
+  }
+}

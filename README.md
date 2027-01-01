@@ -2,7 +2,35 @@
 
 Web tiếng Việt bằng React, Vite và Leaflet. Dữ liệu lưu sẵn gồm 953 quán gợi ý và 310 điểm đến thuộc 36 khu vực du lịch. Mỗi tỉnh, thành trong [danh sách 34 đơn vị cấp tỉnh](https://xaydungchinhsach.chinhphu.vn/chi-tiet-34-don-vi-hanh-chinh-cap-tinh-tu-12-6-2025-119250612141845533.htm) có ít nhất một khu vực. Hội An và Vũng Tàu có danh sách riêng. Phạm vi dữ liệu tập trung quanh các điểm đến, còn hạn chế ở vùng xa.
 
-## Bản 10 · Nhập nhanh và chia sẻ
+## ĂnĐâu 11
+
+### Mở ứng dụng
+
+- **Dùng ngay** bằng cách mở `AnDau.html` trong trình duyệt. Tệp này có sẵn ứng dụng, hình minh họa, dữ liệu và sơ đồ địa phương. Không cần cài thư viện hay nhập khóa.
+- **Chạy bản web từ ZIP** bằng Node.js từ 22.12 trở lên. Chạy `node start.mjs`, sau đó truy cập http://127.0.0.1:5173. Bản ZIP phát hành đã có `worker-build`.
+- **Chạy từ Git** bằng `npm ci` rồi `npm run dev`. Để chạy máy chủ từ mã nguồn đã biên dịch, dùng `npm run package` rồi `npm start`. Các thư mục `dist`, `worker-build` và `node_modules` được tạo lại khi cài đặt và đóng gói.
+
+### Những việc nên thử
+
+1. **Hẹn ở giữa** trên trang chủ. Chọn từ hai đến bốn mốc và phương tiện. Thử người thứ nhất đi xe máy từ Bảo tàng Hà Tĩnh, người thứ hai đi bộ từ Sân vận động Hà Tĩnh. Chế độ Công bằng giảm thời gian của người đi lâu nhất. Chế độ Tổng thời gian ưu tiên tổng số phút thấp nhất. Giá thấp so theo giá cao nhất một phần. Có thể giới hạn thời gian, giá, mục đích và tình trạng trong giờ mở cửa. Tính trên toàn khu vực theo khẩu vị hiện tại, không giới hạn ở bán kính trang chủ.
+2. Chọn một trong ba quán để xem các tuyến, dự trù và sơ đồ. Mở **Bình chọn trên máy này** rồi chuyền điện thoại cho nhóm. Mỗi người một phiếu, có thể sửa hoặc bỏ chọn. Khi bằng phiếu, nhóm tự quyết. Đổi thành viên, đổi danh sách quán hoặc đóng công cụ sẽ đặt lại phiếu. Không có đồng bộ giữa điện thoại. Phiếu và mốc bạn bè không lưu vào sổ tay. Liên kết Maps cá nhân gửi mốc tương ứng và quán cho Google. Lời rủ không kèm các mốc xuất phát.
+3. Mở chi tiết một quán → **Chấm sao & ghi chú**. Lưu nhận xét riêng hoặc chạm sao lần nữa để bỏ. **Quán tương tự** tìm quán khác gần mốc bạn đang khám phá. **Gợi ý theo gu** học từ lượt lưu, check-in và đánh giá trên máy. Đổi giới hạn giá, loại quán hoặc bán kính ngay trong cửa sổ.
+4. **Đã lưu** có danh sách yêu thích, 20 quán xem gần nhất, sổ tay và check-in. Tìm không dấu theo địa chỉ, món, quán hoặc ghi chú. Có thể tắt lịch sử và xóa lượt xem trong thẻ Đã xem. Mục **Sao lưu & nhập sổ tay** xuất JSON chứa quán lưu, check-in, dấu hộ chiếu, số sao và ghi chú. Xem trước rồi gộp khi chuyển máy. Nếu trùng mã quán, giữ ghi chú trên máy. Các mã bị gỡ khỏi danh mục sẽ được bỏ qua. Tệp có văn bản riêng tư, không mã hóa. Chỉ nhập tệp của bạn. Bản sao không gồm lịch sử xem, thiết lập khẩu vị, hội thoại, lịch trình hay sổ chi tiêu.
+5. **Hỏi AI → Đọc thực đơn** hoặc **Cá nhân → Gọi món**. Dùng mẫu hoặc dán tối đa 60 món, mỗi dòng một tên và đơn giá rõ ràng (ví dụ “Cơm gà 40.000đ”). Dòng mơ hồ, nhiều mức giá hoặc trùng sẽ được báo để kiểm tra. Đổi loại từng dòng giữa Món ăn, Đồ uống và Chọn tay. Nhập quỹ nhóm, số người, chọn **Đa dạng** hoặc **Rẻ nhất**. Nút gợi ý đặt lại số lượng và chọn mỗi người một phần, có thể thêm một đồ uống. Tự chỉnh phần, chép phiếu hoặc tải tệp. Tổng chia tới đồng, chưa gồm phụ phí. Đóng cửa sổ sẽ xóa phiên gọi món.
+
+### Giới hạn và dữ liệu
+
+- Điểm hẹn dùng khoảng cách đường thẳng với vận tốc 4, 22 và 25 km/h cho đi bộ, xe máy và ô tô. Không biết đường cấm, cầu, thời gian chờ và giao thông. Chọn địa điểm công cộng gần từng người. Mở Maps để kiểm tra đường thực và đúng chi nhánh. Quán chưa có giờ vẫn xuất hiện nếu không bật lọc giờ.
+- Bộ gợi ý dùng độ tương đồng cosine trên tên món, loại bữa, thành phần, tầm giá và tiện ích có trọng số theo tần suất trong danh mục. Ba quán có tín hiệu tích cực gần nhất được ưu tiên. Điểm 4–5 tăng ưu tiên, 3 trung lập, 1–2 loại chính quán đó khỏi mục theo gu và ghép bữa, đồng thời hạ điểm các món tương tự. Không dùng nội dung nhận xét hoặc lượt xem để tính gu. Điểm cá nhân không phải đánh giá công khai.
+- Công cụ gọi món chỉ dò từ khóa trong tên. Khi lọc chay, chỉ tự chọn mục có chữ “chay”. Món không có cảnh báo vẫn có thể chứa chất gây dị ứng. Xác nhận nguyên liệu và lây nhiễm chéo với quán trước khi ăn.
+- **Ảnh thực đơn** chỉ hiện khi máy chủ có `OPENAI_API_KEY` và trình duyệt hỗ trợ. Chọn ảnh JPG, PNG, WebP tối đa 12 MB. Trình duyệt mã hóa lại JPEG (cạnh dài tối đa 1.600 px, tối đa 1,5 MB). Chỉ khi bấm gửi ảnh, máy chủ chuyển ảnh đến OpenAI Responses API với `store: false`. Thao tác có thể phát sinh phí. Chỉ dùng ảnh thực đơn không chứa người hoặc dữ liệu riêng tư. Không thêm ảnh vào lịch sử chat, sổ tay hoặc bộ nhớ ngoại tuyến. Mô hình trả tối đa 40 dòng để người dùng kiểm tra. Có thể sai tên, giá hoặc bỏ sót. Luôn so với bản gốc. Các kiểm thử dùng mô phỏng, không gọi API trả phí.
+- **Cá nhân → Dùng khi mất mạng** dành cho bản web đã biên dịch tại thư mục gốc trên HTTPS hoặc localhost, có hỗ trợ Service Worker. Cần Internet cho lần lưu đầu. Trình duyệt chỉ tải tài nguyên tĩnh trong bản dựng, không lưu phản hồi API hay bản đồ bên thứ ba vào bộ nhớ này. Để gỡ bản lưu hoặc kiểm tra phiên bản mới, mở lại mục này. Đường dẫn xem thử riêng tư Cloud tắt tính năng đó. Bản HTML đã hoạt động ngoại tuyến. Ghi chú và lượt lưu phụ thuộc trình duyệt, tên miền và đường dẫn tệp, nên sao lưu trước khi đổi bản.
+
+### Kiểm thử
+
+Cài bằng `npm ci`. Cần Chromium, mặc định ở `/usr/bin/chromium`. Đặt `CHROME_PATH` nếu trình duyệt ở nơi khác. Chạy `npm run test:v11` để tạo lại HTML, Worker, kiểm thử nghiệp vụ, giao diện, đọc ảnh mô phỏng và lưu ngoại tuyến. Dùng `npm run test:all` để chạy thêm các luồng cũ. Các kiểm thử không cần khóa API.
+
+## Nhập nhanh và chia sẻ
 
 Vào **Ghép bữa theo gu → Nhập nhanh bằng một câu** và thử “4 người, 100k/người, gần nhất, cà phê có wifi” hoặc “hai người 250.000đ, không cà phê, chưa ghé”. Nhấn **Áp dụng** rồi kiểm tra số người, quỹ nhóm và các điều kiện đã nhận diện. Bộ phân tích chạy tại máy theo mẫu tiếng Việt, chưa hiểu mọi yêu cầu. Cần có số người và đúng một mức tiền. Mặc định là quỹ cả nhóm. Có thể dùng k, nghìn, triệu hoặc số đồng tròn nghìn. Bộ lọc không thay thế việc xác nhận dị ứng với quán.
 
@@ -16,7 +44,7 @@ Kiểm tra thêm bằng `node test-share.mjs` và `node test-portable.mjs`.
 
 Ở trang chủ, mở **Ghép bữa theo gu**. Thử Bảo tàng Hà Tĩnh, 3 km, 2 người và quỹ 250 (250.000 đồng cho cả nhóm). Giá dự trù dùng mức cao nhất của mỗi phần, không gồm chi phí di chuyển và phụ phí. **Giữ** một điểm rồi **Đổi gợi ý** để đổi điểm còn lại. **Chưa ghé** dùng lịch sử check-in. **Chép lời rủ** bỏ điểm xuất phát khỏi liên kết, còn **Mở Maps** gửi cả điểm xuất phát tới Google Maps.
 
-**Hợp gu** dùng độ tương đồng cosine với tối đa ba quán đã lưu cùng loại (ăn hoặc cà phê), dựa trên món, nhóm món, nguyên liệu, tiện ích và khoảng giá. Điểm xếp hạng còn tính giá và tổng khoảng cách đường thẳng. Mở lại hộp ghép bữa để cập nhật theo các lượt lưu mới. Không gửi hồ sơ này lên máy chủ. Giờ mở cửa được xét ở thời điểm tìm kiếm, quán thiếu giờ vẫn có thể xuất hiện. Hãy xác nhận thực đơn, giờ và dị ứng trực tiếp với quán.
+**Hợp gu** dùng độ tương đồng cosine với tối đa ba quán có tín hiệu tích cực cùng loại (ăn hoặc cà phê), dựa trên món, nhóm món, nguyên liệu, tiện ích và khoảng giá. Điểm xếp hạng còn tính giá và tổng khoảng cách đường thẳng. Mở lại hộp ghép bữa để cập nhật theo các lượt lưu mới. Không gửi hồ sơ này lên máy chủ. Giờ mở cửa được xét ở thời điểm tìm kiếm, quán thiếu giờ vẫn có thể xuất hiện. Hãy xác nhận thực đơn, giờ và dị ứng trực tiếp với quán.
 
 Trong **Hỏi AI**, thử “Đặc sản gần đây”, chọn **So sánh giá** khi có nhiều kết quả hoặc **Soạn lời hỏi quán** cho quán đầu danh sách. Hai câu trả lời này dùng quy tắc cục bộ và dữ liệu sẵn có. Ứng dụng không tự gửi tin.
 
@@ -98,7 +126,7 @@ node start.mjs
 
 Khi kết thúc, dùng `Remove-Item Env:OPENAI_API_KEY` trong phiên này. Không thêm khóa vào HTML, mã nguồn, ZIP, biến VITE_* hay tin nhắn. Trên máy chủ Worker, cấu hình cùng tên biến qua kho bí mật máy chủ. Hạn chế truy cập và đặt giới hạn chi phí trước khi chia sẻ dịch vụ.
 
-Khi bật OpenAI, mô hình chỉ chọn một thẻ có sẵn và loại thông tin cần trả lời. Ứng dụng lấy dữ liệu từ thẻ đó để tránh phát sinh tên quán, số điện thoại hay giá do mô hình tự viết. Tuyến `/api/chat` sử dụng Responses API với gpt-4.1-mini và store=false. Yêu cầu gửi câu hỏi, tối đa ba lượt hội thoại gần đây, bộ lọc và thông tin các gợi ý, có thể gồm tên địa điểm. Chat không tự gửi tọa độ GPS. Dịch vụ tính phí theo tài khoản API. Nếu thiếu khóa hoặc dịch vụ không trả lời, bộ gợi ý trên thiết bị vẫn hoạt động. Kiểm thử máy chủ dùng phản hồi mô phỏng, không cần khóa.
+Trong hội thoại tìm quán khi bật OpenAI, mô hình chỉ chọn một thẻ có sẵn và loại thông tin cần trả lời. Ứng dụng lấy dữ liệu từ thẻ đó để tránh phát sinh tên quán, số điện thoại hay giá do mô hình tự viết. Tuyến `/api/chat` sử dụng Responses API với gpt-4.1-mini và store=false. Yêu cầu gửi câu hỏi, tối đa ba lượt hội thoại gần đây, bộ lọc và thông tin các gợi ý, có thể gồm tên địa điểm. Chat không tự gửi tọa độ GPS. Dịch vụ tính phí theo tài khoản API. Nếu thiếu khóa hoặc dịch vụ không trả lời, bộ gợi ý trên thiết bị vẫn hoạt động. Kiểm thử máy chủ dùng phản hồi mô phỏng, không cần khóa.
 
 ## Phát triển trên máy
 

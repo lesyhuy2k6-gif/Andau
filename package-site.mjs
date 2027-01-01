@@ -6,6 +6,8 @@ import path from 'node:path'
 const dest = path.resolve(process.argv[2] || 'worker-build')
 const data = {}
 const types = {
+  '.png': 'image/png',
+  '.webmanifest': 'application/manifest+json',
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',

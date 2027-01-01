@@ -100,18 +100,7 @@ export function collections(items, stories, saved, visits) {
         f.address,
     ),
   ).slice(0, 4)
-  const taste = items.filter((f) => saved.includes(f.key) || visits.includes(f.key))
-  const affinity = (f) =>
-    taste.reduce(
-      (n, s) => n + (f.id === s.id ? 3 : f.cats.some((c) => s.cats.includes(c)) ? 1 : 0),
-      0,
-    )
-  const personal = uniqDishes(
-    items
-      .filter((x) => !visits.includes(x.key))
-      .sort((a, b) => affinity(b) - affinity(a) || a.d - b.d),
-  ).slice(0, 4)
-  return { hot, regional, gems, personal, counts }
+  return { hot, regional, gems, counts }
 }
 export function pickOptions(
   pool,

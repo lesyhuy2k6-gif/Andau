@@ -6,7 +6,16 @@ Giải nén toàn bộ ZIP trước khi mở.
 Mở AnDau.html bằng Chrome hoặc Edge. Bản này dùng dữ liệu lưu sẵn.
 Chọn địa điểm thủ công nếu trình duyệt không cho phép dùng GPS.
 
-Bản 10 · Mở Ghép bữa theo gu → Nhập nhanh bằng một câu.
+Bản 11 · Thử nhanh
+• Hẹn ở giữa → Chọn phương tiện và mốc của từng người → Bình chọn.
+• Chi tiết quán → Chấm sao & ghi chú → Quán tương tự.
+• Đã lưu → Đã xem, Sổ tay, Đã ghé hoặc Sao lưu & nhập sổ tay.
+• Hỏi AI → Đọc thực đơn → Thử thực đơn mẫu → Đọc giá → Đa dạng.
+• Trên bản web đã biên dịch, vào Cá nhân → Dùng khi mất mạng.
+Ghi chú là dữ liệu riêng. Không gửi tệp sao lưu của bạn cho người khác.
+Xem README.md để biết giới hạn tính giá, giờ, khoảng cách và dị ứng.
+
+Mở Ghép bữa theo gu → Nhập nhanh bằng một câu.
 Thử “4 người, 100k/người, gần nhất”, rồi nhấn Áp dụng.
 Chọn Xem lời rủ để kiểm tra nội dung trước khi chép hoặc tải.
 Lời rủ có đường dẫn từng quán và không kèm GPS của bạn.

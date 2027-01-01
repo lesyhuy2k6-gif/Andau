@@ -1,0 +1,15 @@
+{
+  "name": "ĂnĐâu · Khám phá món ngon",
+  "short_name": "ĂnĐâu",
+  "lang": "vi",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fff8ed",
+  "theme_color": "#fff8ed",
+  "icons": [
+    {"src":"/app-192.png","type":"image/png","sizes":"192x192"},
+    {"src":"/app-512.png","type":"image/png","sizes":"512x512","purpose":"any maskable"}
+  ]
+}

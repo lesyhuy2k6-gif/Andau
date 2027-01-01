@@ -1,3 +1,5 @@
+import Offline from './Offline'
+import { NoteEditor } from './Journal'
 import { reasons } from './requests.js'
 import { mapPin } from './maps.js'
 import React, { useState, Suspense } from 'react'
@@ -198,7 +200,7 @@ function Actions({ f }) {
     </div>
   )
 }
-export function Venue({ f, like, saved, show, visits }) {
+export function Venue({ f, like, saved, show, visits, note, mismatch }) {
   const liked = saved.includes(f.key)
   return (
     <article className="venue">
@@ -224,6 +226,13 @@ export function Venue({ f, like, saved, show, visits }) {
           <Status f={f} />
           <strong>{price(f)}</strong>
           <small className="per-person">Dự kiến / người</small>
+          {mismatch && <div className="mismatch">Khác khẩu vị hiện tại</div>}
+          {note && (
+            <div className="myReview">
+              {note.stars > 0 && <b>★ {note.stars}/5 · Của bạn</b>}
+              {note.text && <span>{note.text}</span>}
+            </div>
+          )}
         </div>
       </button>
       <Credit f={f} />
@@ -248,6 +257,10 @@ export function Venue({ f, like, saved, show, visits }) {
 export function VenueDetail({
   Modal,
   food: f,
+  notes,
+  setNotes,
+  similar,
+  storageError,
   place,
   liked,
   like,
@@ -351,6 +364,7 @@ export function VenueDetail({
             {phone.phone} · {phone.telSource}
           </small>
         )}
+        <NoteEditor food={f} {...{ notes, setNotes, similar, storageError }} />
         <details className="issue-box">
           <summary>Báo sai thông tin</summary>
           <p>Chọn lý do để ẩn quán trên thiết bị này. Bạn có thể hiện lại trong Khẩu vị.</p>
@@ -446,6 +460,7 @@ export function Quick({ quick, setQuick, show, prefsCount, clear, nav }) {
   )
 }
 export function Discover({
+  personal,
   eligible,
   place,
   stories,
@@ -543,11 +558,11 @@ export function Discover({
       {list(
         'Dành riêng cho bạn',
         Sparkles,
-        groups.personal,
+        personal,
         saved.length || visits.length
-          ? 'Dựa trên món đã lưu, quán đã ghé và vị trí.'
+          ? 'Dựa trên lượt lưu, lượt ghé, số sao và khoảng cách.'
           : 'Gần bạn và phù hợp với khẩu vị đã chọn.',
-        full,
+        () => show('taste'),
       )}
     </>
   )
@@ -633,13 +648,19 @@ export function Passport({
             ['Ăn dọc đường', MapPinned, 5],
             ['Bài viết', Newspaper, 2],
             ['Khẩu vị', Utensils, 'preferences'],
+            ['Gọi món', Wallet, 'menu'],
+            ['Sổ tay', BookOpenCheck, 4],
           ].map(([t, Icon, v]) => (
-            <button key={t} onClick={() => (typeof v === 'number' ? nav(v) : show(v))}>
+            <button
+              key={t}
+              onClick={() => (typeof v === 'number' ? nav(v, v === 4 ? 2 : 0) : show(v))}
+            >
               <Icon size={17} />
               {t}
             </button>
           ))}
         </div>
+        <Offline />
         <div className="pass-tabs">
           {['Thử thách 30 món', 'Bản đồ đã ghé (' + shops.length + ')'].map((s, i) => (
             <button

@@ -92,10 +92,19 @@ export default function MapView({
       }
       map.on('click', (e) => pick(e.latlng))
       start.on('dragend', () => pick(start.getLatLng()))
-    } else if (mode === 'trip' || mode === 'history') {
+    } else if (mode === 'trip' || mode === 'history' || mode === 'meet') {
       const coords = [place.point, ...items.map((f) => f.point)]
       if (mode === 'history') map.removeLayer(start)
-      else
+      else if (mode === 'meet') {
+        items.forEach((f) =>
+          L.polyline([place.point, f.point], {
+            color: '#d95624',
+            weight: 3,
+            dashArray: '6 8',
+            interactive: false,
+          }).addTo(map),
+        )
+      } else
         L.polyline(coords, {
           color: '#d95624',
           weight: 3.5,
@@ -106,7 +115,7 @@ export default function MapView({
       items.forEach((f, i) => {
         const pin = L.marker(f.point, { icon: icon(i + 1), title: f.shop }).addTo(map)
         pin.bindTooltip(plain(i + 1 + '. ' + f.shop), { direction: 'top', offset: [0, -30] })
-        pin.on('click', () => callbacks.current.onOpen(f))
+        pin.on('click', () => callbacks.current.onOpen?.(f))
       })
       map.fitBounds(L.latLngBounds(mode === 'history' ? coords.slice(1) : coords), {
         padding: [40, 48],
@@ -118,7 +127,7 @@ export default function MapView({
         L.marker(f.point, { icon: icon(i + 1), title: f.shop })
           .addTo(map)
           .bindTooltip(f.name + ' · ' + km(f.d), { direction: 'top', offset: [0, -34] })
-          .on('click', () => callbacks.current.onOpen(f))
+          .on('click', () => callbacks.current.onOpen?.(f))
       })
       const ring = L.circle(place.point, {
         radius: radius * 1000,

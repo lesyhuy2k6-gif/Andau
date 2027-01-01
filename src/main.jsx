@@ -1,4 +1,9 @@
-import {Pair,PairButton} from './Pair'
+import Menu from './Menu'
+import { Library, TastePanel } from './Journal'
+import { recentKeys } from './notebook.js'
+import { byKey, rankTaste } from './taste.js'
+import { Pair } from './Pair'
+import Meet, { Tools } from './Meet'
 import { reasons } from './requests.js'
 import { inquiries } from './data.js'
 import { Quick, Venue, VenueDetail, Discover, Passport, Picker, basePick } from './Discovery'
@@ -34,7 +39,6 @@ import {
   ChevronRight,
   Ban,
   Utensils,
-  ArrowRight,
   ZoomIn,
   Info,
   Soup,
@@ -99,24 +103,32 @@ function useLocal(key, initial) {
       return initial
     }
   })
+  const [failed, mark] = useState(false)
   useEffect(() => {
     try {
       localStorage.setItem(key, JSON.stringify(value))
-    } catch {}
-  }, [value])
-  return [value, set]
+      mark(false)
+    } catch {
+      mark(true)
+    }
+  }, [key, value])
+  return [value, set, failed]
 }
-function Modal({ title, close, children, cls = '' }) {
+function Modal({ title, close, children, cls = '', inactive = false }) {
   const ref = useRef()
   useEffect(() => {
+    if (inactive) return
     const node = ref.current
+    const pane = node.querySelector('.meetBody, .tasteBody')
+    const scrollTop = pane?.scrollTop
     node.showModal()
+    if (pane) pane.scrollTop = scrollTop
     document.body.style.overflow = 'hidden'
     return () => {
       node.close()
       document.body.style.overflow = ''
     }
-  }, [])
+  }, [inactive])
   return (
     <dialog
       ref={ref}
@@ -471,9 +483,19 @@ function App({ initialTab = 0, initialPlace = locations[0][0] }) {
   const [place, setPlace] = useState(initialPlace)
   const [radius, setRadius] = useState(3)
   const [prefs, setPrefs] = useLocal('andau.prefs', limits)
-  const [saved, setSaved] = useLocal('andau.hearts', [])
-  const [visits, record] = useLocal('andau.visits', [])
-  const [stamps, setStamps] = useLocal('andau.stamps', [])
+  const [saved, setSaved, saveError] = useLocal('andau.hearts', [])
+  const [visits, record, visitError] = useLocal('andau.visits', [])
+  const [stamps, setStamps, stampError] = useLocal('andau.stamps', [])
+  const [notes, setNotes, noteError] = useLocal('andau.notes', {})
+  const [recent, setRecent, historyError] = useLocal('andau.views', [])
+  const [remember, setRemember] = useLocal('andau.rememberViews', true)
+  const storageError = noteError || saveError || visitError || stampError || historyError
+  function restore(data) {
+    setNotes(data.notes)
+    setSaved(data.saved)
+    record(data.visits)
+    setStamps(data.stamps)
+  }
   const [quick, quickly] = useState([])
   const [catalog, all] = useState(false)
   const [answers, setAnswers] = useState(basePick)
@@ -512,6 +534,9 @@ function App({ initialTab = 0, initialPlace = locations[0][0] }) {
   const [records, setRecords] = useLocal('andau.sources', [])
   const [requestId, trigger] = useState(0)
   const [modal, show] = useState(null)
+  useEffect(() => {
+    if (remember && modal?.key) setRecent((list) => recentKeys(list, modal.key))
+  }, [modal?.key, remember])
   const [toast, notify] = useState('')
   const timer = useRef()
   const results = useRef()
@@ -530,7 +555,9 @@ function App({ initialTab = 0, initialPlace = locations[0][0] }) {
   function close() {
     show(null)
   }
-  function nav(n) {
+  const [libraryStart, setLibraryStart] = useState(0)
+  function nav(n, section = 0) {
+    if (n === 4) setLibraryStart(section)
     close()
     if (n === 0 && tab === 0) reset()
     if (n === 1 || n === 2) setFilters({ ...filters, term: query.trim() })
@@ -635,17 +662,7 @@ function App({ initialTab = 0, initialPlace = locations[0][0] }) {
   ][sort]
   chosen.sort(compare)
   eligible.sort(compare)
-  const items = isSaved
-    ? saved
-        .toReversed()
-        .map(
-          (key) =>
-            !prefs.issues?.[key] && [...around, ...listings.flat()].find((f) => f.key === key),
-        )
-        .filter(Boolean)
-    : cafes || quick.length || catalog
-      ? eligible
-      : chosen
+  const items = cafes || quick.length || catalog ? eligible : chosen
   const outside = externalArea
   const home =
     tab === 0 &&
@@ -805,7 +822,7 @@ function App({ initialTab = 0, initialPlace = locations[0][0] }) {
         </section>
       )}
       <main className="wrap" ref={results}>
-        {home && <PairButton show={show} />}
+        {home && <Tools show={show} />}
         <Planner
           active={planning}
           {...{
@@ -833,15 +850,31 @@ function App({ initialTab = 0, initialPlace = locations[0][0] }) {
         {(tab === 0 || tab === 1) && (
           <Quick {...{ quick, setQuick, show, prefsCount, nav }} clear={() => quickly([])} />
         )}
-        {isSaved && saved.length > items.length && (
-          <p className="filter-note">
-            Có {saved.length - items.length} mục đã ẩn hoặc không còn đủ dữ liệu địa chỉ để hiển
-            thị.
-          </p>
+        {isSaved && (
+          <Library
+            initial={libraryStart}
+            key={libraryStart}
+            {...{
+              storageError,
+              place,
+              prefs,
+              show,
+              like,
+              nav,
+              Venue,
+              recent,
+              setRecent,
+              remember,
+              setRemember,
+            }}
+            data={{ saved, visits, notes, stamps }}
+            apply={restore}
+          />
         )}
         {home && (
           <Discover
             {...{ eligible, place, visits, saved, like, show, nav, prefsCount }}
+            personal={rankTaste(eligible, { saved, visits, notes, prefs, now }).slice(0, 4)}
             stories={feeds.rows}
             full={reveal}
           />
@@ -869,52 +902,50 @@ function App({ initialTab = 0, initialPlace = locations[0][0] }) {
           </div>
         )}
         {tab === 2 && <>{sourceView}</>}
-        {tab !== 2 && !planning && !onRoad && (
+        {tab !== 2 && !planning && !onRoad && !isSaved && (
           <>
-            {!isSaved && (
-              <div className="filterbar">
-                <div className="cats">
-                  {[0, 8, 1, 2, 3, 4, 5, 6, 7].map((i) => {
-                    const [label, icon] = categories[i]
-                    return (
-                      <button
-                        key={label}
-                        aria-pressed={cat === i}
-                        className={cat === i ? 'selected' : ''}
-                        onClick={() => {
-                          setCat(i)
-                          if (i === 0) all(true)
-                          window.scrollTo(0, document.querySelector('main').offsetTop)
-                          amenities([])
-                          if (i === 8) {
-                            setQuery('')
-                            setFilters({ ...filters, term: '' })
-                            setSort(1)
-                          }
-                        }}
-                      >
-                        {i === 8 ? (
-                          <Coffee size={18} color={cafes ? 'currentColor' : '#a56435'} />
-                        ) : icon ? (
-                          <img src={'/icons/' + icon + '.svg'} alt="" />
-                        ) : (
-                          <LayoutGrid size={18} />
-                        )}{' '}
-                        {label}
-                      </button>
-                    )
-                  })}
-                </div>
-                <button
-                  className={'filter ' + (filterCount ? 'applied' : '')}
-                  onClick={() => show('filter')}
-                >
-                  <SlidersHorizontal size={18} />
-                  Bộ lọc{filterCount ? ' (' + filterCount + ')' : ''}
-                </button>
+            <div className="filterbar">
+              <div className="cats">
+                {[0, 8, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+                  const [label, icon] = categories[i]
+                  return (
+                    <button
+                      key={label}
+                      aria-pressed={cat === i}
+                      className={cat === i ? 'selected' : ''}
+                      onClick={() => {
+                        setCat(i)
+                        if (i === 0) all(true)
+                        window.scrollTo(0, document.querySelector('main').offsetTop)
+                        amenities([])
+                        if (i === 8) {
+                          setQuery('')
+                          setFilters({ ...filters, term: '' })
+                          setSort(1)
+                        }
+                      }}
+                    >
+                      {i === 8 ? (
+                        <Coffee size={18} color={cafes ? 'currentColor' : '#a56435'} />
+                      ) : icon ? (
+                        <img src={'/icons/' + icon + '.svg'} alt="" />
+                      ) : (
+                        <LayoutGrid size={18} />
+                      )}{' '}
+                      {label}
+                    </button>
+                  )
+                })}
               </div>
-            )}
-            {!isSaved && (prefsCount > 0 || filterCount > 0) && (
+              <button
+                className={'filter ' + (filterCount ? 'applied' : '')}
+                onClick={() => show('filter')}
+              >
+                <SlidersHorizontal size={18} />
+                Bộ lọc{filterCount ? ' (' + filterCount + ')' : ''}
+              </button>
+            </div>
+            {(prefsCount > 0 || filterCount > 0) && (
               <div className="applied-list">
                 {prefs.checked && (
                   <button onClick={() => setPrefs({ ...prefs, checked: false })}>
@@ -965,27 +996,17 @@ function App({ initialTab = 0, initialPlace = locations[0][0] }) {
             {!home && (
               <div className="sectionhead">
                 <h2>
-                  {!isSaved && cafes
-                    ? 'Cà phê chill'
-                    : ['Món ngon gợi ý', 'Quanh ' + place.name, '', '', 'Món đã lưu'][tab]}
+                  {cafes ? 'Cà phê chill' : tab === 1 ? 'Quanh ' + place.name : 'Món ngon gợi ý'}
                 </h2>
-                {!isSaved && (
-                  <button className="sort" onClick={() => show('sort')}>
-                    <ArrowUpDown size={17} />
-                    <span>Sắp xếp theo</span>
-                    <b>{sorts[sort]}</b>
-                    <ChevronDown size={15} />
-                  </button>
-                )}
-                {isSaved && (
-                  <button className="accent flex" onClick={() => nav(0)}>
-                    Khám phá thêm
-                    <ArrowRight size={17} />
-                  </button>
-                )}
+                <button className="sort" onClick={() => show('sort')}>
+                  <ArrowUpDown size={17} />
+                  <span>Sắp xếp theo</span>
+                  <b>{sorts[sort]}</b>
+                  <ChevronDown size={15} />
+                </button>
               </div>
             )}
-            {cafes && !isSaved && (
+            {cafes && (
               <div className="coffee-filters">
                 <span>
                   {eligible.length} quán · {formatRadius(radius)}
@@ -1039,66 +1060,52 @@ function App({ initialTab = 0, initialPlace = locations[0][0] }) {
               <div className="empty">
                 <Soup className="accent" size={43} />
                 <h3>
-                  {isSaved
-                    ? 'Bạn chưa lưu món nào'
-                    : outside
-                      ? 'Vị trí này nằm ngoài vùng dữ liệu'
-                      : 'Chưa tìm thấy món phù hợp'}
+                  {outside ? 'Vị trí này nằm ngoài vùng dữ liệu' : 'Chưa tìm thấy món phù hợp'}
                 </h3>
                 <p>
-                  {isSaved
-                    ? 'Nhấn vào trái tim trên ảnh để lưu món bạn thích.'
-                    : outside
-                      ? 'Có dữ liệu cho ' +
-                        cities.length +
-                        ' khu vực. Bạn có thể đổi thành phố hoặc tìm trên Google Maps.'
-                      : 'Thử tăng bán kính, đổi địa điểm hoặc điều chỉnh bộ lọc.'}
+                  {outside
+                    ? 'Có dữ liệu cho ' +
+                      cities.length +
+                      ' khu vực. Bạn có thể đổi thành phố hoặc tìm trên Google Maps.'
+                    : 'Thử tăng bán kính, đổi địa điểm hoặc điều chỉnh bộ lọc.'}
                 </p>
                 <div className="empty-buttons">
-                  {isSaved ? (
-                    <button className="primary" onClick={() => nav(0)}>
-                      Khám phá món ngon
-                    </button>
+                  {outside ? (
+                    <a
+                      className="primary"
+                      target="_blank"
+                      rel="noreferrer"
+                      href={searchNearby('quán ăn', place)}
+                    >
+                      Tìm quán trên Google Maps
+                    </a>
                   ) : (
-                    <>
-                      {outside ? (
-                        <a
-                          className="primary"
-                          target="_blank"
-                          rel="noreferrer"
-                          href={searchNearby('quán ăn', place)}
-                        >
-                          Tìm quán trên Google Maps
-                        </a>
-                      ) : (
-                        radius < 20 && (
-                          <button
-                            className="primary"
-                            onClick={() => setRadius(radii.find((r) => r > radius))}
-                          >
-                            <ZoomIn size={18} />
-                            Tăng bán kính
-                          </button>
-                        )
-                      )}
-                      <button className="option" onClick={() => show('location')}>
-                        Đổi địa điểm
+                    radius < 20 && (
+                      <button
+                        className="primary"
+                        onClick={() => setRadius(radii.find((r) => r > radius))}
+                      >
+                        <ZoomIn size={18} />
+                        Tăng bán kính
                       </button>
-                      {(cat !== 0 || filterCount > 0 || quick.length > 0) && (
-                        <button className="option" onClick={reset}>
-                          Xóa bộ lọc
-                        </button>
-                      )}
-                      {prefsCount > 0 && (
-                        <button className="option" onClick={() => show('preferences')}>
-                          Đổi khẩu vị
-                        </button>
-                      )}
-                    </>
+                    )
+                  )}
+                  <button className="option" onClick={() => show('location')}>
+                    Đổi địa điểm
+                  </button>
+                  {(cat !== 0 || filterCount > 0 || quick.length > 0) && (
+                    <button className="option" onClick={reset}>
+                      Xóa bộ lọc
+                    </button>
+                  )}
+                  {prefsCount > 0 && (
+                    <button className="option" onClick={() => show('preferences')}>
+                      Đổi khẩu vị
+                    </button>
                   )}
                 </div>
               </div>
-            ) : cafes && !isSaved ? (
+            ) : cafes ? (
               <div className="coffee-list">
                 {items.map((f) => (
                   <div className="coffee-row" key={f.key}>
@@ -1139,14 +1146,12 @@ function App({ initialTab = 0, initialPlace = locations[0][0] }) {
                 ))}
               </div>
             )}
-            {!isSaved && (
-              <p className="notice">
-                <Info size={16} />
-                Khoảng cách đường thẳng từ {place.name}
-                {place.address ? ' (vị trí gần đúng)' : ''}. Giá và thực đơn chỉ để tham khảo. Hãy
-                xác nhận với quán nếu bạn có dị ứng.
-              </p>
-            )}
+            <p className="notice">
+              <Info size={16} />
+              Khoảng cách đường thẳng từ {place.name}
+              {place.address ? ' (vị trí gần đúng)' : ''}. Giá và thực đơn chỉ để tham khảo. Hãy xác
+              nhận với quán nếu bạn có dị ứng.
+            </p>
           </>
         )}
       </main>
@@ -1226,6 +1231,7 @@ function App({ initialTab = 0, initialPlace = locations[0][0] }) {
           close={close}
         />
       )}
+      {modal === 'menu' && <Menu {...{ Modal, close, prefs }} />}
       {modal === 'account' && (
         <Passport
           {...{ Modal, MapView, visits, stamps, setStamps, close, place, nav, show }}
@@ -1244,7 +1250,27 @@ function App({ initialTab = 0, initialPlace = locations[0][0] }) {
           }}
         />
       )}
-      {modal === 'pair' && <Pair {...{Modal,close,eligible,saved,visits,like,place,radius,now}} />}
+      {(modal === 'meet' || modal?.fromMeet || modal?.viaMeet) && (
+        <Meet
+          {...{ Modal, show, close, place, prefs, saved, like, MapView, now }}
+          active={modal === 'meet'}
+        />
+      )}
+      {(modal === 'taste' || modal?.screen === 'taste' || modal?.fromTaste) && (
+        <TastePanel
+          key={modal?.seedKey || 'taste'}
+          {...{ Modal, show, place, radius, prefs, notes, saved, visits, like, now }}
+          viaMeet={modal?.viaMeet}
+          close={modal?.viaMeet ? () => show('meet') : close}
+          active={!modal?.fromTaste}
+          seed={byKey.get(modal?.seedKey)}
+        />
+      )}
+      {modal === 'pair' && (
+        <Pair
+          {...{ Modal, close, eligible, saved, visits, notes, prefs, like, place, radius, now }}
+        />
+      )}
       {modal === 'pick' && (
         <Picker
           {...{
@@ -1272,10 +1298,22 @@ function App({ initialTab = 0, initialPlace = locations[0][0] }) {
           key={modal.key}
           {...{ Modal, place, visits, visit, places, report }}
           food={modal}
+          {...{ notes, setNotes, storageError }}
+          similar={(f) =>
+            show({ screen: 'taste', seedKey: f.key, viaMeet: !!(modal.fromMeet || modal.viaMeet) })
+          }
           liked={saved.includes(modal.key)}
           like={() => like(modal)}
           hide={() => hide(modal)}
-          close={modal.picked ? () => show('pick') : close}
+          close={
+            modal.fromMeet
+              ? () => show('meet')
+              : modal.fromTaste
+                ? () => show({ screen: 'taste', seedKey: modal.seedKey, viaMeet: modal.viaMeet })
+                : modal.picked
+                  ? () => show('pick')
+                  : close
+          }
           refresh={() => tick(Date.now())}
         />
       )}

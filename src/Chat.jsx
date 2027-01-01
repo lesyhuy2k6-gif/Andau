@@ -23,7 +23,7 @@ import {
   Compass,
 } from 'lucide-react'
 import { suggest } from './dialogue.js'
-import { km, price } from './data.js'
+import { km, price, normalize } from './data.js'
 import { directions, route } from './maps.js'
 import { contact } from './assistant.js'
 import './chat.css'
@@ -216,6 +216,25 @@ export default function Chat({
     window.speechSynthesis?.cancel()
     const question = value.trim()
     if (!question || busy || listening) return
+    if (
+      /^(doc (thuc don|menu)|goi mon|tro ly goi mon|tinh tien mon)[.!?]*$/.test(normalize(question))
+    ) {
+      write('')
+      show('menu')
+      return
+    }
+    if (/^(hen o giua|tim diem hen|hen nhom)[.!?]*$/.test(normalize(question))) {
+      write('')
+      show('meet')
+      return
+    }
+    if (
+      /^(goi y theo gu|theo gu cua toi|quan hop gu|hop gu cua toi)[.!?]*$/.test(normalize(question))
+    ) {
+      write('')
+      show('taste')
+      return
+    }
     const ctx = last?.context || {}
     const result = suggest(
       question,
@@ -253,7 +272,10 @@ export default function Chat({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           question,
-          history: thread.slice(-3).map((x) => [x.question, x.reply.slice(0, 320)]),
+          history: thread
+            .filter((x) => !x.localOnly)
+            .slice(-3)
+            .map((x) => [x.question, x.reply.slice(0, 320)]),
           hint: result.reply,
           filters: result.tags,
           cards: result.items.map((f) => ({
@@ -410,6 +432,18 @@ export default function Chat({
                   <h2>Hôm nay bạn muốn ăn gì?</h2>
                   <p>Kể mình nghe bạn thích món gì, muốn chi bao nhiêu hoặc đang kiêng gì nhé.</p>
                   <div>
+                    <button onClick={() => show('taste')}>
+                      <Sparkles size={17} />
+                      Gợi ý theo gu
+                    </button>
+                    <button onClick={() => show('meet')}>
+                      <Route size={17} />
+                      Hẹn ở giữa
+                    </button>
+                    <button onClick={() => show('menu')}>
+                      <Utensils size={17} />
+                      Đọc thực đơn
+                    </button>
                     {prompts.map(([Icon, q]) => (
                       <button key={q} onClick={() => send(q)}>
                         <Icon size={17} />
@@ -520,8 +554,11 @@ export default function Chat({
             </div>
             {last && (
               <div className="talk-next">
-                {[...(last.center === place && last.items.length > 1 ? ['So sánh giá'] : []), ...follow,
-                  ...(last.center === place && last.items.length ? ['Soạn lời hỏi quán'] : [])]
+                {[
+                  ...(last.center === place && last.items.length > 1 ? ['So sánh giá'] : []),
+                  ...follow,
+                  ...(last.center === place && last.items.length ? ['Soạn lời hỏi quán'] : []),
+                ]
                   .filter((q) => q !== 'Cà phê gần quán' || last.center === place)
                   .map((q) => (
                     <button onClick={() => send(q)} key={q} disabled={busy || listening}>

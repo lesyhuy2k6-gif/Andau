@@ -2,3 +2,9 @@ node_modules/
 dist/
 .env*
 worker-build/
+.DS_Store
+*.log
+coverage/
+playwright-report/
+test-results/
+AnDau-So-tay*.json

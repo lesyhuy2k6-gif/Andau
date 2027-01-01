@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import {
   Sparkles,
   ArrowRight,
+  Utensils,
   Heart,
   Navigation,
   Copy,
@@ -18,7 +19,7 @@ import { openNow } from './facts.js'
 import './pair.css'
 
 const emptyFilters = { veg: false, avoid: [], features: [] }
-function Invitation({ plan, party, place }) {
+export function Invitation({ plan, party, place, noRoute = false }) {
   const [status, message] = useState('')
   const [manual, select] = useState(false)
   const text = pairInvitation(plan, party)
@@ -28,9 +29,7 @@ function Invitation({ plan, party, place }) {
       message('Đã chép lời rủ và đường dẫn Maps. Bạn có thể dán vào tin nhắn.')
     } catch {
       select(true)
-      message(
-        'Trình duyệt chưa cho phép chép. Chọn văn bản bên dưới để sao chép.',
-      )
+      message('Trình duyệt chưa cho phép chép. Chọn văn bản bên dưới để sao chép.')
     }
   }
   async function share() {
@@ -39,22 +38,18 @@ function Invitation({ plan, party, place }) {
     } catch (e) {
       if (e.name !== 'AbortError') {
         select(true)
-        message(
-          'Thiết bị chưa chia sẻ được. Bạn có thể chép lời rủ hoặc tải tệp.',
-        )
+        message('Thiết bị chưa chia sẻ được. Bạn có thể chép lời rủ hoặc tải tệp.')
       }
     }
   }
   return (
     <div className="pairInvite">
       <div className="pairLine">
-        <a
-          href={route([place, ...plan.stops])}
-          target="_blank"
-          rel="noreferrer"
-        >
-          <Navigation size={15} /> Mở Maps
-        </a>
+        {!noRoute && (
+          <a href={route([place, ...plan.stops])} target="_blank" rel="noreferrer">
+            <Navigation size={15} /> Mở Maps
+          </a>
+        )}
         <button onClick={copy}>
           <Copy size={15} /> Chép lời rủ
         </button>
@@ -65,11 +60,7 @@ function Invitation({ plan, party, place }) {
             <Share2 size={15} /> Chia sẻ
           </button>
         )}
-        <button
-          onClick={() =>
-            downloadFile('Hen-nhom.txt', 'text/plain', '\ufeff' + text)
-          }
-        >
+        <button onClick={() => downloadFile('Hen-nhom.txt', 'text/plain', '\ufeff' + text)}>
           <Download size={15} /> Tải lời rủ
         </button>
         <button
@@ -99,10 +90,10 @@ function Invitation({ plan, party, place }) {
 export function PairButton({ show }) {
   return (
     <button className="pairEntry" onClick={() => show('pair')}>
-      <Sparkles />
+      <Utensils />
       <span>
         <b>Ghép bữa theo gu</b>
-        <small>Ăn gì, uống đâu trong ngân sách cả nhóm?</small>
+        <small>Chọn món và cà phê trong ngân sách</small>
       </span>
       <ArrowRight />
     </button>
@@ -114,6 +105,8 @@ export function Pair({
   eligible,
   saved,
   visits,
+  notes,
+  prefs,
   like,
   place,
   radius,
@@ -165,6 +158,8 @@ export function Pair({
   const [profile] = useState(saved)
   const all = combinations(filterPair(eligible, filters), {
     saved: profile,
+    notes,
+    prefs,
     visits,
     coffee,
     fresh,
@@ -172,9 +167,7 @@ export function Pair({
     now,
   })
   const available = all.filter((p) => p.max * party <= budget)
-  const choices = available.filter(
-    (p) => !pinned || p.stops.some((f) => f.key === pinned),
-  )
+  const choices = available.filter((p) => !pinned || p.stops.some((f) => f.key === pinned))
   const i = choices.length ? page % choices.length : 0
   const p = choices[i]
   const minimum = all.reduce((a, b) => Math.min(a, b.max), Infinity) * party
@@ -202,8 +195,8 @@ export function Pair({
               required
             />
             <small>
-              Nhập số người và quỹ. Có thể thêm “tiết kiệm”, “chưa ghé”, “không
-              cà phê”, “ăn chay” hoặc “không cay”.
+              Nhập số người và quỹ. Có thể thêm “tiết kiệm”, “chưa ghé”, “không cà phê”, “ăn chay”
+              hoặc “không cay”.
             </small>
             <button type="submit">Áp dụng</button>
             {error && <small role="alert">{error}</small>}
@@ -213,8 +206,7 @@ export function Pair({
           <div className="pairApplied">
             <span role="status">
               {constraints.length
-                ? constraints.join(' · ') +
-                  '. Hãy xác nhận thành phần với quán.'
+                ? constraints.join(' · ') + '. Hãy xác nhận thành phần với quán.'
                 : applied}
             </span>
             <button
@@ -288,9 +280,7 @@ export function Pair({
           ))}
         </div>
         {!valid ? (
-          <p>
-            Nhập số nguyên từ 1 đến 50 người và quỹ từ 1 đến 100.000 nghìn đồng.
-          </p>
+          <p>Nhập số nguyên từ 1 đến 50 người và quỹ từ 1 đến 100.000 nghìn đồng.</p>
         ) : !p ? (
           <div role="status">
             {pinned ? (
@@ -298,15 +288,10 @@ export function Pair({
             ) : all.length ? (
               <>
                 <p>Quỹ chưa đủ theo giá cao nhất mỗi phần.</p>
-                <button onClick={() => limit(String(minimum))}>
-                  Tăng quỹ lên {minimum}k
-                </button>
+                <button onClick={() => limit(String(minimum))}>Tăng quỹ lên {minimum}k</button>
               </>
             ) : (
-              <p>
-                Chưa có lựa chọn phù hợp. Thử mở rộng bán kính hoặc tắt bớt tùy
-                chọn.
-              </p>
+              <p>Chưa có lựa chọn phù hợp. Thử mở rộng bán kính hoặc tắt bớt tùy chọn.</p>
             )}
             {coffee && (
               <button
@@ -328,16 +313,14 @@ export function Pair({
               <small>
                 {p.min}–{p.max}k/người · Dư ít nhất {budget - p.max * party}k
               </small>
-              <small>
-                {km(p.path)} đường thẳng qua các điểm · Chưa tính phụ phí
-              </small>
+              <small>{km(p.path)} đường thẳng qua các điểm · Chưa tính phụ phí</small>
             </div>
             {mode === 'taste' && (
               <small>
                 {p.match
-                  ? 'Gợi ý dựa trên quán đã lưu · ' + p.match.shop
+                  ? 'Gần với gu của bạn tại · ' + p.match.shop
                   : saved.length
-                    ? 'Cân nhắc độ giống với quán đã lưu, giá và khoảng cách.'
+                    ? 'Cân nhắc gu đã lưu, giá và khoảng cách.'
                     : 'Thả tim quán yêu thích để cá nhân hóa gợi ý ngay trên máy.'}
               </small>
             )}
@@ -348,20 +331,13 @@ export function Pair({
                     {n + 1}. {f.name} · {f.min}–{f.max}k
                   </b>
                   <small>
-                    <a
-                      className="pairPlace"
-                      target="_blank"
-                      rel="noreferrer"
-                      href={mapSearch(f)}
-                    >
+                    <a className="pairPlace" target="_blank" rel="noreferrer" href={mapSearch(f)}>
                       {f.shop} · {f.address}
                     </a>
                   </small>
                   <small>
-                    {openNow(f, now) === true
-                      ? 'Trong giờ theo dữ liệu'
-                      : 'Chưa rõ giờ mở cửa'}{' '}
-                    · Nên gọi trước
+                    {openNow(f, now) === true ? 'Trong giờ theo dữ liệu' : 'Chưa rõ giờ mở cửa'} ·
+                    Nên gọi trước
                   </small>
                 </div>
                 <button
@@ -379,11 +355,7 @@ export function Pair({
                       pin(next)
                       turn(
                         available
-                          .filter(
-                            (plan) =>
-                              !next ||
-                              plan.stops.some((stop) => stop.key === next),
-                          )
+                          .filter((plan) => !next || plan.stops.some((stop) => stop.key === next))
                           .indexOf(p),
                       )
                     }}
@@ -401,11 +373,7 @@ export function Pair({
             />
             {choices.length > 1 ? (
               <div className="pairLine">
-                <button
-                  onClick={() =>
-                    turn((i + choices.length - 1) % choices.length)
-                  }
-                >
+                <button onClick={() => turn((i + choices.length - 1) % choices.length)}>
                   Trước
                 </button>
                 <small>
@@ -417,8 +385,8 @@ export function Pair({
               <small>Chỉ có một phương án phù hợp.</small>
             )}
             <small>
-              Ước tính một phần mỗi người tại mỗi điểm. Maps nhận cả điểm xuất
-              phát khi mở tuyến. Lời rủ chỉ gồm các quán và chi phí.
+              Ước tính một phần mỗi người tại mỗi điểm. Maps nhận cả điểm xuất phát khi mở tuyến.
+              Lời rủ chỉ gồm các quán và chi phí.
             </small>
           </>
         )}
