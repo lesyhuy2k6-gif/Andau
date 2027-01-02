@@ -5,7 +5,6 @@
 .talk-bottom form,
 .chat-choice,
 .chat-choice a,
-.welcome > div,
 .talk-next,
 .bot-text small,
 .coffee-filters,
@@ -136,32 +135,6 @@ dialog.talk {
   scrollbar-width: thin;
   background: linear-gradient(#fff9f3, #fff 260px);
 }
-.welcome {
-  text-align: center;
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-}
-.welcome img {
-  width: 82px;
-  height: 82px;
-}
-.welcome h2 {
-  font-size: 25px;
-}
-.welcome p {
-  max-width: 320px;
-  margin: 0 0 12px;
-  font-size: 14px;
-}
-.welcome > div {
-  gap: 9px;
-  flex-wrap: wrap;
-}
-.welcome button,
 .talk-next button,
 .spot-pick,
 .coffee-filters button {
@@ -173,11 +146,9 @@ dialog.talk {
   background: white;
   font-weight: 500;
 }
-.welcome svg,
 .spot-pick svg {
   color: #ed5822;
 }
-.welcome button:hover,
 .talk-next button:hover,
 .spot-pick:hover,
 .coffee-filters button:hover,
@@ -432,18 +403,8 @@ dialog.talk {
     padding: 12px;
     gap: 4px;
   }
-  .welcome h2 {
-    font-size: 23px;
-  }
-  .welcome button {
-    font-size: 12px;
-    padding: 10px 11px;
-  }
 }
 @media (max-height: 580px) {
-  .welcome img {
-    display: none;
-  }
   .talk-head {
     padding: 7px 12px;
   }

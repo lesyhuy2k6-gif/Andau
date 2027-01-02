@@ -6,6 +6,17 @@ Không cần cài đặt hay đăng nhập để dùng liên kết trên. Để 
 
 Web tiếng Việt bằng React, Vite và Leaflet. Dữ liệu lưu sẵn gồm 953 quán gợi ý và 310 điểm đến thuộc 36 khu vực du lịch. Mỗi tỉnh, thành trong [danh sách 34 đơn vị cấp tỉnh](https://xaydungchinhsach.chinhphu.vn/chi-tiet-34-don-vi-hanh-chinh-cap-tinh-tu-12-6-2025-119250612141845533.htm) có ít nhất một khu vực. Hội An và Vũng Tàu có danh sách riêng. Phạm vi dữ liệu tập trung quanh các điểm đến, còn hạn chế ở vùng xa.
 
+## Lần đầu sử dụng
+
+ĂnĐâu giúp bạn chọn món, so sánh quán và hẹn gặp nhau. Khi đã chọn được quán, bạn có thể gọi hoặc mở chỉ đường. Web chưa nhận đặt món hay giao hàng.
+
+1. Chọn **Hỏi AI chọn món** ở lời chào, hoặc **Hỏi AI** khi đang xem danh sách. Nếu đã biết tên món, gõ thẳng vào **Ăn gì?** và bấm **Tìm kiếm**.
+2. Chọn **Vị trí của tôi** để xin quyền định vị, hoặc chọn một mốc, tìm địa điểm hay ghim bản đồ. Chọn bán kính từ **500 m** đến **20 km**, rồi bấm **Tiếp tục**. Mốc trên trang Khám phá chỉ là một lựa chọn. Khoảng cách tính theo đường thẳng.
+3. Chạm **Ăn trưa**, **Dưới 50k**, **Không cay** rồi **Xem gợi ý**, hoặc viết câu của riêng bạn. Giá mặc định cho cả nhóm, có thể ghi “50k mỗi người”. Thử **So sánh giá** khi có nhiều quán.
+4. Chạm tên nơi hoặc bán kính phía trên chat để thay đổi. Nếu đã có kết quả, bấm **Tìm quanh đây** để tìm lại với tiêu chí cũ. Đóng rồi mở lại trợ lý trên cùng trang để tiếp tục. **Trò chuyện mới** hỏi lại từ đầu.
+
+**Xem hướng dẫn** mở các lối tắt như **Mỗi người ở một nơi** để so đường đi, **Muốn ăn rồi đi cà phê** để ghép bữa theo quỹ chung và **Đang cầm thực đơn** để tính tiền. Có thể bỏ qua lời chào bằng nút × và mở lại **Cách dùng ĂnĐâu** dưới tiêu đề. Trình duyệt lưu trạng thái đã xem lời chào. Lựa chọn vị trí, bán kính và hội thoại của trợ lý chỉ dùng trong trang hiện tại.
+
 ## ĂnĐâu 11
 
 <a id="windows"></a>
@@ -144,7 +155,7 @@ Trong Lịch trình, chọn số người, mở **Sổ chi tiêu** và lưu lị
 
 ## Trợ lý món ăn và tự nấu
 
-Mở **Hỏi AI** ở góc dưới trang. Bạn có thể hỏi nhiều câu liên tiếp mà không phải nhập lại từ đầu.
+Mở **Hỏi AI**, chọn vị trí và bán kính. Bạn có thể hỏi nhiều câu liên tiếp mà không phải nhập lại từ đầu.
 
 | Bạn hỏi | Kết quả mong đợi |
 | --- | --- |
@@ -162,7 +173,7 @@ Mở **Hỏi AI** ở góc dưới trang. Bạn có thể hỏi nhiều câu li�
 
 **Hỏi theo giá thực đơn.** Vào **Hỏi AI → Đọc thực đơn**, dán mỗi dòng một món kèm giá, chẳng hạn `Bún bò 45k` và `Trà tắc 12k`. Chọn **Đọc giá → Hỏi theo thực đơn này**. Hỏi “2 người 120k kèm nước” sẽ được 114.000đ. Nhắn “bỏ nước” để tính lại còn 90.000đ. Có thể đổi số người hoặc quỹ cho mỗi người. Trợ lý bỏ qua dòng thiếu giá, dò thành phần theo tên món, báo số tiền thiếu nếu vượt quỹ. Các yêu cầu trong cửa sổ này tách riêng với chat. Phiếu chỉ đổi khi bạn bấm **Áp dụng vào phiếu**.
 
-**Kiểm thử.** Chạy `node test-menu-advice.mjs` để kiểm tra giá và ngân sách. Chạy `node test-meal-match.mjs` để thử các cặp nguyên liệu, điều kiện ăn kiêng, công thức và học khẩu vị. Chạy `npm run html` rồi `node test-kitchen-ui.mjs` với Chromium để thử trên bốn độ rộng màn hình. Bài thử `npm run test:vercel` và `npm run test:pages` kiểm tra thêm khi trình duyệt mất mạng.
+**Kiểm thử.** Chạy `npm run test:start` với Chromium để kiểm tra lời chào, từ chối GPS, đổi mốc, bán kính và câu hỏi ghép. Chạy `node test-menu-advice.mjs` để kiểm tra giá và ngân sách. Chạy `node test-meal-match.mjs` để thử các cặp nguyên liệu, điều kiện ăn kiêng, công thức và học khẩu vị. Chạy `npm run html` rồi `node test-kitchen-ui.mjs` với Chromium để thử trên bốn độ rộng màn hình. Bài thử `npm run test:vercel` và `npm run test:pages` kiểm tra thêm khi trình duyệt mất mạng.
 
 [Xem sáu hướng phát triển trợ lý và các tình huống kiểm thử](docs/huong-phat-trien-ai.md)
 

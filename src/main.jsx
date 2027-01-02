@@ -73,6 +73,8 @@ import Along, { AlongTeaser } from './Along'
 import Planner, { TripTeaser } from './Planner'
 import { CalendarDays } from 'lucide-react'
 import Chat from './Chat'
+import { pointLocation, useLocation } from './useLocation'
+import { FirstVisit, Guide, GuideButton } from './StartGuide'
 import stories from './stories.json'
 
 const MapView = lazy(() => import('./MapView'))
@@ -203,15 +205,7 @@ function Select({ title, options, value, choose, close }) {
 function Location({ place, choose, close, title = 'Chọn địa điểm', saved, other }) {
   const [query, setQuery] = useState('')
   const [pin, setPin] = useState(null)
-  const [error, msg] = useState('')
-  const [loading, wait] = useState(false)
-  const alive = useRef(true)
-  useEffect(
-    () => () => {
-      alive.current = false
-    },
-    [],
-  )
+  const { loading, error, locate } = useLocation(choose)
   const matches = (query ? locations.flat() : locations[place.city]).filter((p) =>
     normalize([p.name, p.type, p.address, cities[p.city], provinces[p.city]].join(' ')).includes(
       normalize(query),
@@ -228,40 +222,12 @@ function Location({ place, choose, close, title = 'Chọn địa điểm', saved
           ? f.city === place.city
           : normalize(f.shop + ' ' + cities[f.city]).includes(normalize(query))),
     )
-  function custom(point, type = 'pin') {
-    const nearby = locations
-      .flat()
-      .sort((a, b) => distance(point, a.point) - distance(point, b.point))[0]
-    choose({
-      point,
-      city: nearby.city,
-      name: type === 'gps' ? 'Vị trí của tôi' : 'Điểm đã ghim',
-      type,
-    })
+  const icons = {
+    museum: Landmark,
+    park: Trees,
+    stadium: Goal,
+    market: ShoppingBag,
   }
-  function locate() {
-    if (!navigator.geolocation) {
-      msg('Thiết bị chưa hỗ trợ định vị. Bạn có thể ghim điểm trên bản đồ.')
-      return
-    }
-    wait(true)
-    msg('')
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        if (alive.current) custom([coords.latitude, coords.longitude], 'gps')
-      },
-      (err) => {
-        wait(false)
-        msg(
-          err.code === 1
-            ? 'Chưa được phép truy cập vị trí. Hãy bật quyền định vị hoặc chọn địa điểm bên dưới.'
-            : 'Chưa xác định được vị trí. Hãy thử lại hoặc ghim điểm trên bản đồ.',
-        )
-      },
-      { timeout: 10000, maximumAge: 60000, enableHighAccuracy: true },
-    )
-  }
-  const icons = { museum: Landmark, park: Trees, stadium: Goal, market: ShoppingBag }
   return (
     <Modal title={pin ? 'Ghim vị trí' : title} close={close} cls="location">
       {pin ? (
@@ -272,7 +238,7 @@ function Location({ place, choose, close, title = 'Chọn địa điểm', saved
           </Suspense>
           <div className="actions">
             <button onClick={() => setPin(null)}>Quay lại</button>
-            <button className="primary" onClick={() => custom(pin)}>
+            <button className="primary" onClick={() => choose(pointLocation(pin))}>
               Chọn điểm này
             </button>
           </div>
@@ -483,6 +449,18 @@ function App({ initialTab = 0, initialPlace = locations[0][0] }) {
   const [tab, setTab] = useState(initialTab)
   const [place, setPlace] = useState(initialPlace)
   const [radius, setRadius] = useState(3)
+  const [activeChat, setActiveChat] = useState(false)
+  const [seenGuide, markGuide] = useLocal('andau.guideSeen', false)
+  function openChat() {
+    close()
+    markGuide(true)
+    setActiveChat(true)
+  }
+  function guideAction(action) {
+    markGuide(true)
+    if (action === 'chat') openChat()
+    else show(action)
+  }
   const [prefs, setPrefs] = useLocal('andau.prefs', limits)
   const [saved, setSaved, saveError] = useLocal('andau.hearts', [])
   const [visits, record, visitError] = useLocal('andau.visits', [])
@@ -673,6 +651,7 @@ function App({ initialTab = 0, initialPlace = locations[0][0] }) {
     !filterCount &&
     !outside &&
     eligible.length > 0
+  const firstVisit = home && !seenGuide
   function setQuick(i) {
     if (i === 2 && !quick.includes(i) && place.type !== 'gps') {
       show('near')
@@ -795,6 +774,7 @@ function App({ initialTab = 0, initialPlace = locations[0][0] }) {
               </span>
             </h1>
 
+            {!firstVisit && <GuideButton show={show} />}
             <div className="searchbar">
               <QueryField value={query} set={setQuery} city={city} submit={() => search()} />
               <Field
@@ -823,7 +803,12 @@ function App({ initialTab = 0, initialPlace = locations[0][0] }) {
         </section>
       )}
       <main className="wrap" ref={results}>
-        {home && <Tools show={show} />}
+        {home &&
+          (seenGuide ? (
+            <Tools show={show} />
+          ) : (
+            <FirstVisit show={show} start={openChat} dismiss={() => markGuide(true)} />
+          ))}
         <Planner
           active={planning}
           {...{
@@ -1175,7 +1160,25 @@ function App({ initialTab = 0, initialPlace = locations[0][0] }) {
         </a>{' '}
         · CDLA Permissive 2.0 · Ảnh minh họa
       </footer>
-      <Chat {...{ place, radius, prefs, changePlace, setRadius, modal, show, report }} />
+      <Chat
+        active={activeChat}
+        start={firstVisit ? null : openChat}
+        hide={() => setActiveChat(false)}
+        {...{
+          place,
+          radius,
+          prefs,
+          changePlace,
+          setRadius,
+          modal,
+          show,
+          report,
+          Location,
+          radii,
+          formatRadius,
+        }}
+      />
+      {modal === 'guide' && <Guide Modal={Modal} close={close} open={guideAction} />}
       {modal === 'city' && (
         <Select
           title="Chọn điểm đến"

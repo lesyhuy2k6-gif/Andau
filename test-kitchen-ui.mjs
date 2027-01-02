@@ -1,3 +1,4 @@
+import { chooseArea } from './test-area-flow.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { chromium } from 'playwright'
@@ -24,7 +25,7 @@ export async function checkKitchen(p, shot) {
     assert.deepEqual(over, [])
   }
   await p.click('.ask-ai')
-  await p.waitForSelector('.talk')
+  await chooseArea(p)
   assert.match(await p.locator('.talk-area').innerText(), /Bảo tàng Hà Tĩnh[\s\S]*3 km/)
   await send('món gì có cá á')
   const q = 'có cả thịt lợn và thịt bò thì sao'
@@ -58,6 +59,7 @@ export async function checkKitchen(p, shot) {
       !personalized.includes('Thịt viên bò heo sốt cà chua'),
   )
   await click('Trò chuyện mới')
+  await chooseArea(p)
   await send(q)
   assert.equal(await p.locator('.chat-learn').count(), 0)
   assert.equal(await all.first().textContent(), 'Bún bò giò heo')
@@ -87,11 +89,13 @@ export async function checkKitchen(p, shot) {
   await send('ăn ở đâu?')
   assert.match(await last.locator('.chat-map').innerText(), /bún bò giò heo/)
   await click('Trò chuyện mới')
+  await chooseArea(p)
   await send('nhà có trứng và cà chua nấu món gì trong 15 phút')
   await click('Cách nấu Trứng xào cà chua')
   await card.waitFor()
   assert.match(await card.innerText(), /12 phút/)
   await click('Trò chuyện mới')
+  await chooseArea(p)
   await send('tôi dị ứng thịt bò')
   await send(q)
   assert.equal(await all.count(), 0)

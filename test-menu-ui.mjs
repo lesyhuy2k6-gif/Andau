@@ -59,7 +59,7 @@ try {
     }
     const click = (name) => page.getByRole('button', { name, exact: true }).click()
     await page.goto('https://andau.test/')
-    await click('Hỏi AI')
+    await page.click('.ask-ai')
     await snap('ai')
     await click('Đọc thực đơn')
     if (photoMode) {

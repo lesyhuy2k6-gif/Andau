@@ -49,6 +49,7 @@ try {
       )
     }
     await p.goto('https://andau.test/')
+    await click('.hide-guide')
     await p.waitForSelector('.meetEntry')
     await snap('home')
     await click('.meetEntry')

@@ -1,6 +1,7 @@
 ĂNĐÂU | BẠN MUỐN ĂN GÌ, ĐI ĐÂU?
 
-Mở ngay tại https://lesyhuy2k6-gif.github.io/Andau/
+Mở ngay tại https://andauhuyoi.vercel.app/
+Đường dẫn dự phòng https://lesyhuy2k6-gif.github.io/Andau/
 Trang GitHub Pages dùng trợ lý cục bộ và thực đơn dạng chữ.
 
 Trên Windows, từ GitHub Desktop chọn Andau → main → Fetch origin,
@@ -13,6 +14,13 @@ Nếu dùng ZIP, giải nén toàn bộ trước khi mở.
 1. Xem nhanh
 Mở AnDau.html bằng Chrome hoặc Edge. Bản này dùng dữ liệu lưu sẵn.
 Chọn địa điểm thủ công nếu trình duyệt không cho phép dùng GPS.
+
+Lần đầu dùng
+• Chọn Xem hướng dẫn để mở công cụ theo nhu cầu, hoặc Hỏi AI chọn món.
+• Chọn vị trí, mốc công cộng hoặc ghim bản đồ. Chọn bán kính rồi bấm Tiếp tục.
+• Chạm Ăn trưa, Dưới 50k, Không cay rồi Xem gợi ý, hoặc gõ câu hỏi.
+• Chạm tên địa điểm trong chat để đổi nơi, sau đó chọn Tìm quanh đây.
+• Để xem lại, bấm Cách dùng ĂnĐâu ngay dưới tiêu đề trang Khám phá.
 
 Bản 11 · Thử nhanh
 • Hẹn ở giữa → Chọn phương tiện và mốc của từng người → Bình chọn.
@@ -60,7 +68,7 @@ bản dùng với node start.mjs. Xem README.md để biết cấu trúc và cá
 4. Trò chuyện và cà phê
 Bấm Hỏi AI, thử “Ăn trưa gần sân vận động Hà Tĩnh dưới 50k”, sau đó
 “không ăn tôm”, “món thứ hai có gì?” hoặc “Cà phê gần quán”.
-Nút micro và loa phụ thuộc trình duyệt. Có thể gõ câu hỏi ngay khi mở HTML.
+Nút micro và loa phụ thuộc trình duyệt. Có thể gõ câu hỏi sau khi chọn khu vực.
 Trang Khám phá có mục Cà phê chill với bộ lọc Wi-Fi, ngoài trời, máy lạnh.
 Chat mặc định dùng dữ liệu và bộ phân loại trên máy. Tùy chọn OpenAI
 cần khóa máy chủ riêng, xem README.md. Không cần khóa để thử ứng dụng.

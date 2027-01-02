@@ -1,3 +1,4 @@
+import { chooseArea } from './test-area-flow.mjs'
 import assert from 'node:assert/strict'
 
 // Shared between the Windows file, static deployment and smoke checks.
@@ -12,12 +13,7 @@ export async function checkFishConversation(page, shot) {
   }
   const cards = last.locator('.idea-list a')
   await page.click('.ask-ai')
-  await page.locator('.talk-area button').nth(1).click()
-  await page
-    .locator('.choices button')
-    .filter({ hasText: /^10 km$/ })
-    .click()
-  await page.waitForSelector('dialog.talk')
+  await chooseArea(page, '10 km')
   assert.match(await page.locator('.talk-area').innerText(), /Bảo tàng Hà Tĩnh[\s\S]*10 km/)
   await send('món gì có cá á')
   assert.deepEqual(await cards.locator('b').allTextContents(), [
@@ -45,6 +41,7 @@ export async function checkFishConversation(page, shot) {
   await click('Gợi ý món khác')
   await last.getByText('Cá diêu hồng hấp gừng', { exact: true }).waitFor()
   await click('Trò chuyện mới')
+  await chooseArea(page, '10 km')
   await send('cà phê')
   await last.locator('.chat-choice').first().waitFor()
   assert(await last.locator('.coffee-icon').count())
@@ -56,6 +53,7 @@ export async function checkFishConversation(page, shot) {
   await send('ăn ở đâu?')
   assert.match(await last.locator('.chat-map').innerText(), /cá kho tộ/)
   await click('Trò chuyện mới')
+  await chooseArea(page, '10 km')
   await send('mon gi co ca a')
   await send('món hấp thôi')
   assert((await cards.locator('b').allTextContents()).every((x) => x.includes('hấp')))

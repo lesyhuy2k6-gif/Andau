@@ -1,3 +1,4 @@
+import { chooseArea } from './test-area-flow.mjs'
 import { checkKitchen } from './test-kitchen-ui.mjs'
 import { checkFishConversation } from './test-chat-flow.mjs'
 import { createServer } from 'node:http'
@@ -82,12 +83,7 @@ try {
       await caches.open('andau-site:/other/:sentinel')
     })
     await p.click('.ask-ai')
-    await p.click('.talk-area button')
-    await p
-      .locator('dialog.location button')
-      .filter({ hasText: 'Vincom Plaza Hà Tĩnh' })
-      .first()
-      .click()
+    await chooseArea(p, '3 km', 'Vincom Plaza Hà Tĩnh')
     const question = p.getByLabel('Câu hỏi của bạn')
     await question.fill('tôi muốn ăn món gì đó hải sản')
     await question.press('Enter')

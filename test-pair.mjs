@@ -1,3 +1,4 @@
+import { chooseArea } from './test-area-flow.mjs'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -16,6 +17,7 @@ try {
     const errors = []
     p.on('pageerror', (e) => errors.push(e.message))
     await p.setContent(fs.readFileSync('AnDau.html', 'utf8'))
+    await p.click('.hide-guide')
     await p.click('.pairEntry')
     const box = p.locator('.pairBox')
     await box.locator('input').last().fill('1')
@@ -46,6 +48,7 @@ try {
     assert(await box.evaluate((e) => e.scrollWidth <= e.clientWidth))
     await p.keyboard.press('Escape')
     await p.locator('.ask-ai').first().click()
+    await chooseArea(p)
     for (const text of ['Đặc sản gần đây', 'So sánh giá', 'Soạn lời hỏi quán']) {
       await p.fill('.talk input', text)
       await p.press('.talk input', 'Enter')

@@ -1,3 +1,4 @@
+import { chooseArea } from './test-area-flow.mjs'
 import { checkFishConversation } from './test-chat-flow.mjs'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
@@ -32,6 +33,7 @@ try {
     }
     await checkFishConversation(page, shot)
     await click('.ask-ai')
+    await chooseArea(page,'10 km')
     await shot('welcome')
     await send('Ăn trưa gần sân vận động Hà Tĩnh dưới 50k')
     await send('Không ăn tôm')

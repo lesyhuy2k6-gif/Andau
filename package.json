@@ -18,7 +18,8 @@
     "test:group": "node test-group.mjs && node test-along.mjs && node test-book.mjs",
     "test:discovery": "node test-v7.mjs && npm run html && node test-discovery.mjs",
     "test:v11": "npm run html && npm run package && node test-v11.mjs && node test-v11-ui.mjs && node test-menu-ui.mjs && node test-offline.mjs",
-    "test:all": "npm run test:v11 && npm test && node test-chat.mjs && node test-kitchen-ui.mjs && node test-local.mjs && node test-discovery.mjs && node test-address-ui.mjs && node test-pair.mjs && node test-share.mjs && node test-ranking.mjs && node test-trip.mjs && node test-along.mjs && node test-book.mjs && node test-portable.mjs",
+    "test:start": "npm run html && node test-start-ui.mjs",
+    "test:all": "npm run test:v11 && npm test && node test-start-ui.mjs && node test-chat.mjs && node test-kitchen-ui.mjs && node test-local.mjs && node test-discovery.mjs && node test-address-ui.mjs && node test-pair.mjs && node test-share.mjs && node test-ranking.mjs && node test-trip.mjs && node test-along.mjs && node test-book.mjs && node test-portable.mjs",
     "test:accuracy": "node test-accuracy.mjs && npm run html && node test-address-ui.mjs"
   },
   "keywords": [],
