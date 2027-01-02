@@ -1,3 +1,4 @@
+import { checkFishConversation } from './test-chat-flow.mjs'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -29,6 +30,7 @@ try {
       )
       await page.waitForTimeout(65)
     }
+    await checkFishConversation(page, shot)
     await click('.ask-ai')
     await shot('welcome')
     await send('Ăn trưa gần sân vận động Hà Tĩnh dưới 50k')

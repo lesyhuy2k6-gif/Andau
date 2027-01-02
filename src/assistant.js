@@ -66,6 +66,12 @@ function classify(s) {
       evidence.reduce((sum, w) => sum + Math.log(((n.get(w) || 0) + 1) / (total + vocab.size)), 0),
     ])
     .sort((a, b) => b[1] - a[1])
+  // Short folded words (notably cá / cà) are not evidence of a beverage.
+  if (
+    scored[0][0] === 'drinks' &&
+    !/\b(uong|giai khat|khat|ca phe|cafe|tra|sinh to|nuoc ep)\b/.test(s)
+  )
+    return ''
   return scored[0][1] - scored[1][1] > 0.53 ? scored[0][0] : ''
 }
 export const intentText = {
@@ -102,6 +108,26 @@ export function interpret(query) {
       ['lac', 'Đậu phộng'],
       ['thit lon', 'Thịt heo'],
       ['nuoc mam', 'Mắm'],
+      ['ot', 'Đồ cay'],
+      ['thit', 'Thịt'],
+      ['vit', 'Thịt vịt'],
+      ['ca chua', 'Cà chua'],
+      ['ca hoi', 'Cá'],
+      ['ca loc', 'Cá'],
+      ['ca thu', 'Cá'],
+      ['dau hu', 'Đậu nành'],
+      ['dau phu', 'Đậu nành'],
+      ['oc', 'Ốc'],
+      ['cua', 'Cua'],
+      ['gluten', 'Gluten'],
+      ['hau', 'Hàu'],
+      ['so', 'Sò'],
+      ['ngheu', 'Nghêu'],
+      ['ghe', 'Ghẹ'],
+      ['hanh tay', 'Hành tây'],
+      ['toi', 'Tỏi'],
+      ['rau mui', 'Rau mùi'],
+      ['bach tuoc', 'Bạch tuộc'],
     ])
   let avoid = []
   const pattern = ignore
@@ -110,9 +136,9 @@ export function interpret(query) {
     .join('|')
   s = s.replace(
     new RegExp(
-      '(?:khong(?: an| dung| co)?|kieng|di ung(?: voi)?|tranh|bo qua) ((?:' +
+      '\\b(?:khong(?: an| dung| co)?|kieng|di ung(?: voi)?|tranh|bo qua) ((?:' +
         pattern +
-        ')(?: (?:va |hoac )?(?:' +
+        ')(?: (?:va |hay |hoac |lan |voi |cung )?(?:' +
         pattern +
         '))*)\\b',
       'g',
@@ -153,12 +179,17 @@ export function cafeFeatures(s) {
     /\b(may lanh|dieu hoa)\b/.test(s) && 'Có máy lạnh',
   ].filter(Boolean)
 }
+export function excludes(ingredients, avoid) {
+  return avoid.some((t) =>
+    t === 'Thịt' ? ingredients.some((i) => i.startsWith('Thịt ')) : ingredients.includes(t),
+  )
+}
 export function accepts(f, plan) {
   if (
     plan.features?.some((v) => !f.features?.includes(v)) ||
     (plan.max && f.min > plan.max) ||
     (plan.veg && !f.veg) ||
-    plan.avoid.some((t) => f.ingredients.includes(t)) ||
+    excludes(f.ingredients, plan.avoid) ||
     (plan.phone && !contact(f).phone)
   )
     return false

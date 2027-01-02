@@ -1,13 +1,40 @@
 // A recipe lists possible allergens. Only the actual dish or venue label is positive evidence.
 import { normalize, distance, inquiries } from './data.js'
-import { ideaNames } from './dishIdeas.js'
+import { catalog, topicLabels } from './dishCatalog.js'
+import { ingredientWords } from './vietnamese.js'
 const words = (s) =>
   normalize(s)
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
 const contains = (s, t) => (' ' + s + ' ').includes(' ' + t + ' ')
 const requests = [
-  ...ideaNames,
+  ...catalog.map((d) => d.name.toLowerCase()),
+  'cá kho',
+  'cá chiên',
+  'cá hấp',
+  'cá nướng',
+  'cá rán',
+  'cá lăng',
+  'cá ngừ',
+  'cá rô',
+  'cá trê',
+  'cá chép',
+  'cá diêu hồng',
+  'cá thu',
+  'cá lóc',
+  'cá basa',
+  'cá viên chiên',
+  'chả cá',
+  'canh chua cá',
+  'cà chua',
+  'cà pháo',
+  'cà tím',
+  'cà ri',
+  'cà rốt',
+  'cá sấu',
+  'bún cá lóc',
+  'cơm rang trứng',
+  'cà phê',
   'bún đậu mắm tôm',
   'bún đậu',
   'bún hải sản',
@@ -118,6 +145,7 @@ const requests = [
   .sort((a, b) => b[0].length - a[0].length)
 const labels = new Map([
   ...requests,
+  ...Object.entries(topicLabels),
   ['bun cha', 'bún chả'],
   ['pho', 'phở'],
   ['ca phe', 'cà phê'],
@@ -141,13 +169,24 @@ export function explicitFood(s) {
       /\b(so dien thoai|so \d+|so nha|so mot|so hai|so ba|gio cua|mo cua|dong cua|cua toi|cua minh|cua hang|gia cua|dia chi cua|cua quan|cua mon|an kem|di kem|bo loc mon|con ban khong|quan nay co gi|cho de xe)\b/g,
       ' ',
     )
-  return requests.find(([k]) => contains(pos, k))?.[0] || ''
+  const nouns = ingredientWords(pos)
+  const match = requests.find(([k]) => (k.includes(' ') ? contains(pos, k) : contains(nouns, k)))
+  if (match) return match[0]
+  if (/\b(?:ca phe|tra sua|sua da|nuoc ep)\b/.test(pos)) return ''
+  return Object.keys(topicLabels).find((k) => k !== 'chay' && contains(nouns, k)) || ''
 }
 export function directMatch(f, key) {
   if (!key) return true
   const name = words(f.name).replace(/\bbanh my\b/g, 'banh mi')
   const shop = words(f.shop).replace(/\bbanh my\b/g, 'banh mi')
   if (key === 'ca phe') return f.id === 11
+  if (key === 'ca chua') return contains(name, key)
+  // A positive match must be the dish itself. "Cá" in a sauce warning or
+  // "ca" in a cafe name is never enough to qualify a restaurant.
+  if (Object.hasOwn(topicLabels, key) && !['chay', 'hai san', 'muc'].includes(key)) {
+    if (key === 'thit') return /\b(thit|ga|bo|heo|vit)\b/.test(name)
+    return f.id !== 11 && f.id !== 15 && contains(ingredientWords(name), key)
+  }
   if (key === 'com chay') return contains(shop, 'com chay') || contains(name, key)
   if (key === 'chay' || key === 'mon chay') return f.id === 8
   if (key === 'pho') return f.id === 13

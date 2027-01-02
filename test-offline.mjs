@@ -1,3 +1,4 @@
+import { checkFishConversation } from './test-chat-flow.mjs'
 import { createServer } from 'node:http'
 import { chromium } from 'playwright'
 import { once } from 'node:events'
@@ -117,6 +118,7 @@ try {
   assert(paths.every((p) => p.startsWith(base) && !p.includes('/api/') && !p.includes('.zip')))
   await ctx.setOffline(true)
   await p.reload()
+  await checkFishConversation(p)
   await p.click('.meetEntry')
   await p.click('.showMeetMap')
   await p.waitForSelector('.meetMap .leaflet-overlay-pane path')
@@ -150,7 +152,8 @@ try {
   }
   assert.deepEqual(errors, [])
   console.log(
-    base + ' opt-in offline install, ' +
+    base +
+      ' opt-in offline install, ' +
       paths.length +
       ' files, offline reload, maps, menu and uninstall OK',
   )

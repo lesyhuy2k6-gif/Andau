@@ -1,6 +1,6 @@
 # ĂnĐâu
 
-**[Mở ĂnĐâu trên điện thoại hoặc máy tính](https://lesyhuy2k6-gif.github.io/Andau/)**
+**[Mở ĂnĐâu trên điện thoại hoặc máy tính](https://andauhuyoi.vercel.app/)** · [Bản GitHub Pages](https://lesyhuy2k6-gif.github.io/Andau/)
 
 Không cần cài đặt hay đăng nhập để dùng liên kết trên. Để mở trên Windows và sửa mã, xem [Chạy từ GitHub Desktop](#windows).
 
@@ -24,13 +24,15 @@ Những lần sau chỉ cần mở lại `Mo-AnDau.cmd`. Tệp kiểm tra `packa
 
 **Bản máy chủ đã biên dịch.** Nếu thư mục giải nén đã có `worker-build/server/index.js`, chạy `node start.mjs`. Với mã tải từ GitHub, chạy `npm ci`, `npm run package` rồi `npm start`.
 
-### Đưa ĂnĐâu lên Vercel
+### Cập nhật ĂnĐâu trên Vercel
+
+Website chính là <https://andauhuyoi.vercel.app/>. Dự án đã kết nối với nhánh `main`. Sau khi thử trên máy, chọn **Commit to main → Push origin** trong GitHub Desktop. Vercel tự dựng và phát hành bản mới. Nếu trình duyệt vẫn hiện bản cũ, tải lại trang. Nếu đã lưu ngoại tuyến, mở **Cá nhân → Đã lưu bản ngoại tuyến → Kiểm tra bản mới** rồi tải lại.
+
+**Nếu tạo dự án Vercel riêng**
 
 1. Mở [trang nhập kho Andau vào Vercel](https://vercel.com/new/import?s=https%3A%2F%2Fgithub.com%2Flesyhuy2k6-gif%2FAndau&project-name=andauhuyoi). Chọn **Continue with GitHub** hoặc **Log In** nếu đã có tài khoản. Với dự án cá nhân phi thương mại, có thể dùng gói **Hobby**.
 2. Chọn đúng kho `lesyhuy2k6-gif/Andau`, nhánh `main`. Nếu GitHub hỏi quyền, chỉ chọn kho này. Đặt **Project Name** là `andauhuyoi` và giữ **Root Directory** là `./`, nơi có `vercel.json`.
-3. Nhấn **Deploy**. Khi trạng thái là **Ready**, mở **Domains** và sao chép địa chỉ chính thức mà Vercel cấp. Tên `andauhuyoi.vercel.app` phụ thuộc vào việc còn trống. Có thể mở thử trên điện thoại dùng 4G để kiểm tra quyền truy cập công khai.
-
-Khi dự án đã kết nối với GitHub và dùng nhánh sản xuất `main`, mỗi lần **Commit to main → Push origin** trong GitHub Desktop, Vercel sẽ tự dựng và phát hành bản mới. Bạn có thể tắt máy sau khi đẩy mã thành công.
+3. Nhấn **Deploy**. Khi trạng thái là **Ready**, mở **Domains** và sao chép địa chỉ chính thức mà Vercel cấp. Chọn tên khác cho bản riêng vì tên `andauhuyoi` đã dùng cho website chính. Có thể mở thử trên điện thoại dùng 4G để kiểm tra quyền truy cập công khai.
 
 Vercel dùng cấu hình trong `vercel.json` để chạy `npm run build:pages` và phục vụ thư mục `pages-dist` tại `/`. Có thể kiểm tra trên máy với `npm run test:vercel` khi đã có Chromium và đặt `CHROME_PATH` nếu cần. Bản tĩnh có cùng tính năng và giới hạn với GitHub Pages bên dưới. Dữ liệu lưu trên từng tên miền được quản lý riêng.
 
@@ -41,11 +43,13 @@ Vercel dùng cấu hình trong `vercel.json` để chạy `npm run build:pages` 
 - **Giới hạn** của Pages là không chạy các API máy chủ. Muốn cập nhật tin và địa danh trực tuyến, chạy bản Node.js. Chat OpenAI, đọc ảnh thực đơn và tra Google Places còn cần khóa tương ứng ở máy chủ. Không đưa khóa vào mã nguồn hoặc tệp công khai.
 - **Khi chuyển từ tên miền cũ**, vào **Đã lưu → Sao lưu & nhập sổ tay** trên trang cũ để xuất dữ liệu, rồi nhập trên trang mới bằng cùng chức năng. Dữ liệu lưu trong trình duyệt không tự chuyển giữa hai địa chỉ. Xem giới hạn sao lưu bên dưới.
 
-**Cập nhật web sau khi sửa mã.** Chạy `npm run build:pages` để tạo `pages-dist/`. Có thể kiểm tra bản này với `npm run test:pages` nếu đã cài Chromium. Chỉ đưa **nội dung bên trong** `pages-dist/`, gồm cả `.nojekyll`, vào thư mục gốc của nhánh `gh-pages`. Khi nhánh này được cập nhật, GitHub xuất bản lại trang. Đẩy riêng `main` chỉ cập nhật mã nguồn.
+**Cập nhật web sau khi sửa mã.** Chạy `npm run build:pages` để tạo `pages-dist/`. Có thể kiểm tra bản này với `npm run test:pages` nếu đã cài Chromium. Chỉ đưa **nội dung bên trong** `pages-dist/`, gồm cả `.nojekyll`, vào thư mục gốc của nhánh `gh-pages`. Khi nhánh này được cập nhật, GitHub xuất bản lại trang. Đẩy riêng `main` cập nhật Vercel và giữ nguyên bản GitHub Pages.
 
 ### Những việc nên thử
 
-Trong **Hỏi AI**, thử “Tôi muốn ăn món gì đó hải sản”. Bạn có thể chọn một món để tìm trên Google Maps, hỏi tiếp “Món thứ hai có gì?”, “Không ăn tôm” hoặc chọn **Gợi ý món khác**. Chọn **Tìm quán hải sản** để tra địa chỉ quanh mốc hiện tại. Các gợi ý món ăn dựa trên cách chế biến thường gặp. Hãy kiểm tra thực đơn, giá và thành phần với quán, đặc biệt khi có dị ứng.
+Trong **Hỏi AI**, nhập “món gì có cá á”. Trợ lý gợi ý bún cá, cá kho tộ và cháo cá lóc nếu khẩu vị cho phép. Hỏi tiếp “món thứ hai có gì?” rồi “ăn ở đâu?” để tìm đúng cá kho tộ quanh mốc đang chọn. Muốn đổi cách nấu, thử “món hấp thôi”. Nút **Trò chuyện mới** giúp bắt đầu lại.
+
+Bạn cũng có thể thử “Tôi muốn ăn món gì đó hải sản”. Bạn có thể chọn một món để tìm trên Google Maps, hỏi tiếp “Món thứ hai có gì?”, “Không ăn tôm” hoặc chọn **Gợi ý món khác**. Chọn **Tìm quán hải sản** để tra địa chỉ quanh mốc hiện tại. Các gợi ý món ăn dựa trên cách chế biến thường gặp. Hãy kiểm tra thực đơn, giá và thành phần với quán, đặc biệt khi có dị ứng.
 
 1. **Hẹn ở giữa** trên trang chủ. Chọn từ hai đến bốn mốc và phương tiện. Thử người thứ nhất đi xe máy từ Bảo tàng Hà Tĩnh, người thứ hai đi bộ từ Sân vận động Hà Tĩnh. Chế độ Công bằng giảm thời gian của người đi lâu nhất. Chế độ Tổng thời gian ưu tiên tổng số phút thấp nhất. Giá thấp so theo giá cao nhất một phần. Có thể giới hạn thời gian, giá, mục đích và tình trạng trong giờ mở cửa. Tính trên toàn khu vực theo khẩu vị hiện tại, không giới hạn ở bán kính trang chủ.
 2. Chọn một trong ba quán để xem các tuyến, dự trù và sơ đồ. Mở **Bình chọn trên máy này** rồi chuyền điện thoại cho nhóm. Mỗi người một phiếu, có thể sửa hoặc bỏ chọn. Khi bằng phiếu, nhóm tự quyết. Đổi thành viên, đổi danh sách quán hoặc đóng công cụ sẽ đặt lại phiếu. Không có đồng bộ giữa điện thoại. Phiếu và mốc bạn bè không lưu vào sổ tay. Liên kết Maps cá nhân gửi mốc tương ứng và quán cho Google. Lời rủ không kèm các mốc xuất phát.
@@ -146,7 +150,9 @@ Nhấn **Hỏi AI**. Ví dụ, gửi “Ăn trưa gần sân vận động Hà T
 
 Ở trang Khám phá, chọn **Cà phê chill** để xem từng quán. Lọc Wi-Fi, ngoài trời hoặc máy lạnh theo các thẻ được ghi nhận trên OpenStreetMap. Khi thiếu thẻ, quán sẽ không hiện trong bộ lọc đó. Nên kiểm tra với quán về độ yên tĩnh, chỗ ngồi và giờ mở cửa. Có thể ghim điểm, dùng vị trí hiện tại, chuyển bản đồ, lưu quán, xem số điện thoại hoặc mở chỉ đường.
 
-Trợ lý cục bộ dùng bộ phân loại tiếng Việt và quy tắc trong `src/dialogue.js`. Với ngân sách trong chat, giá cao nhất của khoảng ước tính phải nằm trong mức đã nêu. Bộ lọc giá chi tiết sử dụng giá khởi điểm. Lọc nhanh Dưới 50k sử dụng cận trên của khoảng giá. Giá, nguyên liệu và món là gợi ý theo nhóm món. Thực đơn từng quán chưa được xác nhận. Không dựa vào chat để xác định món an toàn khi dị ứng.
+Trợ lý trên Vercel và GitHub Pages chạy ngay trong trình duyệt. `src/vietnamese.js` xử lý dấu tiếng Việt và cách viết tắt. `src/dialogue.js` giữ món đã chọn, vị trí và các điều kiện qua nhiều lượt. `src/dishCatalog.js` tách nguyên liệu chính khỏi các thành phần có thể gây dị ứng. Ví dụ, món có thể dùng nước mắm không tự động được xếp vào nhóm món cá. Chạy `node test-vietnamese.mjs` để kiểm tra hội thoại sau khi sửa dữ liệu.
+
+Với ngân sách trong chat, giá cao nhất của khoảng ước tính phải nằm trong mức đã nêu. Bộ lọc giá chi tiết sử dụng giá khởi điểm. Lọc nhanh Dưới 50k sử dụng cận trên của khoảng giá. Giá, nguyên liệu và món là gợi ý theo nhóm món. Thực đơn từng quán chưa được xác nhận. Không dựa vào chat để xác định món an toàn khi dị ứng.
 
 Nút micro hoạt động nếu trình duyệt hỗ trợ nhận giọng nói tiếng Việt. Bấm để nói, kiểm tra văn bản rồi gửi. Nút loa dùng giọng đọc của thiết bị. Trình duyệt có thể dùng dịch vụ bên ngoài để nhận giọng nói, cần Internet hoặc quyền micro. Có thể gõ câu hỏi khi không có các nút này.
 

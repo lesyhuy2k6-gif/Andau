@@ -30,6 +30,7 @@ import { contact } from './assistant.js'
 import './chat.css'
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition
 const prompts = [
+  [Utensils, 'Món gì có cá?'],
   [Utensils, 'Đặc sản gần đây'],
   [Coffee, 'Cà phê ngồi chill'],
   [Wallet, 'Ăn trưa dưới 50k'],
@@ -239,7 +240,17 @@ export default function Chat({
     const ctx = last?.context || {}
     const result = suggest(
       question,
-      last && last.center !== place ? { ...ctx, items: [], shown: [] } : ctx,
+      last && last.center !== place
+        ? {
+            ...ctx,
+            items: [],
+            shown: [],
+            choiceList: undefined,
+            leads: [],
+            venue: '',
+            excludedShops: [],
+          }
+        : ctx,
       place,
       radius,
       prefs,
@@ -332,9 +343,9 @@ export default function Chat({
       }
     }
   }
-  const follow = last?.ideas?.length
-    ? ['Gợi ý món khác', 'Tìm quán hải sản', 'Tất cả các món']
-    : last?.choosePlace
+  const follow =
+    last?.follow ??
+    (last?.choosePlace
       ? ['Bắt đầu lại']
       : last?.reports?.length
         ? ['Quán khác', 'Tất cả các món', 'Bắt đầu lại']
@@ -342,6 +353,7 @@ export default function Chat({
           ? ['Không cần chỗ để xe', 'Mở rộng 5 km']
           : last?.empty
             ? [
+                ...(last.alternative ? [last.alternative] : []),
                 ...(radius < 20 ? ['Mở rộng ' + (radius < 5 ? 5 : 20) + ' km'] : []),
                 'Tất cả các món',
                 ...(last.context.max ? ['Bỏ giới hạn giá'] : []),
@@ -352,7 +364,7 @@ export default function Chat({
               ? last.items[0].id === 11
                 ? ['Quán khác', 'Gần nhất', 'Chỉ đường']
                 : ['Cà phê gần quán', 'Đổi món', 'Gần nhất', 'Rẻ hơn']
-              : prompts.map((p) => p[1])
+              : prompts.map((p) => p[1]))
   function readAloud(t) {
     const synth = window.speechSynthesis
     if (synth.speaking) {
@@ -412,7 +424,7 @@ export default function Chat({
               <div>
                 <h2>Trợ lý ĂnĐâu</h2>
                 <small>
-                  {ai ? 'OpenAI · Gửi nội dung chat khi hỏi' : 'AI trên máy · Dữ liệu có sẵn'}
+                  {ai ? 'OpenAI · Gửi nội dung chat khi hỏi' : 'Gợi ý trên máy · Dữ liệu có sẵn'}
                 </small>
               </div>
               <button onClick={clear} title="Trò chuyện mới" aria-label="Trò chuyện mới">
@@ -441,7 +453,10 @@ export default function Chat({
                 <div className="welcome">
                   <img alt="" src={mediaUrl('/bowl.svg')} />
                   <h2>Hôm nay bạn muốn ăn gì?</h2>
-                  <p>Kể mình nghe bạn thích món gì, muốn chi bao nhiêu hoặc đang kiêng gì nhé.</p>
+                  <p>
+                    Hỏi mình món có nguyên liệu bạn thích, tìm quán theo giá hoặc chọn món cho cả
+                    nhóm.
+                  </p>
                   <div>
                     <button onClick={() => show('taste')}>
                       <Sparkles size={17} />
@@ -586,7 +601,7 @@ export default function Chat({
               )}
             </div>
             {last && (
-              <div className="talk-next">
+              <div className={last.ideas?.length ? 'talk-next idea-actions' : 'talk-next'}>
                 {[
                   ...(last.center === place && last.items.length > 1 ? ['So sánh giá'] : []),
                   ...follow,
@@ -594,8 +609,26 @@ export default function Chat({
                 ]
                   .filter((q) => q !== 'Cà phê gần quán' || last.center === place)
                   .map((q) => (
-                    <button onClick={() => send(q)} key={q} disabled={busy || listening}>
-                      {q}
+                    <button
+                      onClick={() => send(q)}
+                      key={q}
+                      aria-label={q}
+                      disabled={busy || listening}
+                    >
+                      {last.ideas?.length ? (
+                        <>
+                          <span className="long-action">{q}</span>
+                          <span className="short-action" aria-hidden="true">
+                            {q.startsWith('Tìm quán')
+                              ? 'Tìm quán'
+                              : q === 'Gợi ý món khác'
+                                ? 'Món khác'
+                                : 'Tất cả'}
+                          </span>
+                        </>
+                      ) : (
+                        q
+                      )}
                     </button>
                   ))}
               </div>
