@@ -6,7 +6,11 @@ export function chatWords(input) {
   const s = input
     .normalize('NFC')
     .toLowerCase()
+    .replace(/(?<!\p{L})(?:dễ nấu|nấu dễ|dễ làm|làm nhanh|ít thời gian)(?!\p{L})/gu, 'nau nhanh')
     .replace(/(?<!\p{L})(?:mức|để(?!\s+xe)|dễ|nhỉ|ạ|á|nè|nhá|nhé|vậy|ơi)(?!\p{L})/gu, ' ')
+    .replace(/(?<!\p{L})ba chỉ(?!\p{L}| heo| lợn| bò)/gu, 'ba chi heo')
+    .replace(/(?<!\p{L})lợn(?!\p{L})/gu, 'heo')
+    .replace(/(?<!\p{L})thèm(?!\p{L})/gu, 'muon an')
     .replace(/(?<!\p{L})luôn(?!\p{L})/gu, ' ')
     .replace(/(?<!\p{L})bỏ qua(?!\p{L}| (?:chỗ |bãi )?(?:để |đỗ |gửi )?xe)/gu, 'tranh')
     .replace(/(?<!\p{L})đừng(?: cho| thêm| bỏ| dùng| lấy| gợi ý| chọn)?(?!\p{L})/gu, 'tranh')
@@ -32,6 +36,23 @@ export function chatWords(input) {
       .replace(/[^a-z0-9]+/g, ' ')
       .trim()
       .replace(/\ban xong (?:thi )?(?:nen )?(?=di dau|di choi|tham quan)/g, ' ')
+      .replace(/^ca (?=(?:thit |bo (?:va|voi)|heo (?:va|voi)|ga (?:va|voi)|tom (?:va|voi)))/, '')
+      .replace(/\b(?:mon (?:gi|nao) (?:co |nhieu )?nuoc|nuoc dung nong)\b/g, 'mon nuoc')
+      .replace(/\b(?:co |con )?mon (?:gi|nao) nua(?: khong)?\b/g, 'mon khac')
+      .replace(/\b(?:mon gi|mon nao) (?:tu|tu nhung) nguyen lieu\b/g, 'mon gi lam tu')
+      .replace(/\b(?:de nau|de lam|che bien nhanh|nau don gian|nau cap toc)\b/g, 'nau nhanh')
+      .replace(/\b(?:mot|1) trong (?:hai|2)(?: loai)?\b/g, 'mot trong hai')
+
+      .replace(/\bpork\b/g, 'heo')
+      .replace(/\bbeef\b/g, 'bo')
+      .replace(
+        /\b(?:lon|thit lon)\b(?= (?:va|hoac|voi|hay|bo|ga)\b)|(?<=\b(?:va|voi|hoac|hay) )lon\b/g,
+        'heo',
+      )
+      .replace(
+        /\b(co|gom|can|muon|an|dung) ca (?=(?:thit |heo |bo va |ga va |tom va |lon va ))/g,
+        '$1 ',
+      )
       .replace(/\b(?:de xuat|recommend|suggest)\b/g, 'goi y')
       .replace(/\b(?:khong(?: co)?|bot|loc|rut|it) xuong\b/g, 'it xuong')
       .replace(/\b(ca ?phe|ca fe|coffee|coffe|cafe|caffe|cf)\b/g, 'ca phe')
@@ -150,6 +171,7 @@ export function ingredientWords(s) {
 const slots = { mot: 1, nhat: 1, hai: 2, ba: 3, 'dau tien': 1, dau: 1 }
 export function selection(s, count) {
   const text = s
+    .replace(/\b(?:mot|1) trong (?:hai|2)\b/g, ' ')
     .replace(/\b\d+ \d+ (?:trieu|tr|km|k)\b/g, ' ')
     .replace(/\b(hai san|hai phong|hai duong|hai chau|hai ba trung)\b/g, ' ')
     .replace(

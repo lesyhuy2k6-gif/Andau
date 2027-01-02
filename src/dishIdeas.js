@@ -1,10 +1,11 @@
 // Resolve meal ideas independently of shop availability. A local suggestion is
 // never proof of a menu, opening time, price, or an allergy-safe preparation.
 import { catalog, byName, topicLabels } from './dishCatalog.js'
+import { recipeFor } from './kitchen.js'
 import { excludes } from './assistant.js'
+import { mealRequest, coverMeal, joinNames, trainTaste } from './mealMatch.js'
 
 const contains = (s, t) => (' ' + s + ' ').includes(' ' + t + ' ')
-const topicKeys = Object.keys(topicLabels).sort((a, b) => b.length - a.length)
 const methods = [
   ['nuong', /\bnuong\b/],
   ['hap', /\bhap\b/],
@@ -96,8 +97,30 @@ export function dishIdeas({
   hasBudget,
 }) {
   if (named) return
+  const request = mealRequest(raw, context)
+  const personal =
+    /\b(?:goi y hop gu|mon hop gu|mon giong gu|goi y theo luot thich|dua vao mon da thich|theo gu vua chon|theo gu trong chat)\b/.test(
+      raw,
+    )
+  const votes = prefs.dishVotes || {}
   const prior = context.ideas || []
   const list = context.ideaList || prior
+  const timeMatch = raw.match(/\b(\d{1,3})\s*(?:phut|ph|p)\b/)
+  const tight = /\b(?:duoi|chua den) \d+\s*(?:phut|ph|p)\b/.test(raw)
+  const quick =
+    (!!timeMatch && !/\b(di bo|xe may|o to|den quan|di chuyen|quay lai|nghi chan)\b/.test(raw)) ||
+    /\b(?:nau nhanh|nhanh nhat|ton it thoi gian|kip gio)\b/.test(raw)
+  const cooking =
+    /\b(cach (?:nau|lam|che bien)|cong thuc|huong dan (?:nau|lam)|nau the nao|nau nhu (?:the )?nao|lam nhu (?:the )?nao|nau sao|lam sao de nau|tu nau|lam the nao|nau mon (?:so |thu )?(?:mot|hai|ba|[123]|nay|do)|cac buoc|can mua gi|can chuan bi gi|danh sach di cho)\b/.test(
+      raw,
+    ) ||
+    !!(
+      group &&
+      context.cookingKey &&
+      !explicit &&
+      !request.multiple &&
+      !/\b(an gi|doi mon|mon khac|tim quan|di dau)\b/.test(raw)
+    )
   const more = moreWords.test(raw)
   const one = /\b(chon (giup|ho)|chot|(?:mot|1) mon)\b/.test(raw)
   const price = priceWords.test(raw)
@@ -112,15 +135,24 @@ export function dishIdeas({
   )
   const fillet = /\b(it xuong|phi le|file ca|ca file)\b/.test(raw)
   const bones = /\b(?:co|nhieu) xuong(?: khong)?\b/.test(raw)
-  const fixed = byName.get(exactAliases[explicit] || explicit)
+  const namedDish = byName.get(exactAliases[explicit] || explicit)
+  const fixed =
+    request.multiple && !request.wanted.every((k) => namedDish?.topics.includes(k))
+      ? null
+      : namedDish
   const known = fixed && list.find((d) => d.key === fixed.key)
   const previous = ordinal ? list[index] : prior[0]
+  const ingredientQuestion = raw.replace(
+    /^(?:trong )?(?:mon|cai) (?:thu |so )?(?:mot|hai|ba|dau tien|cuoi|[123]) /,
+    '',
+  )
   const checksIngredient =
     /^(?:trong )?(?:(?:mon|cai) (?:nay|do|ay) )?(?:co|chua|co chua) (?:thit )?(?:tom|ca|muc|cua|bo|ga|heo|trung|dau phong|lac|sua|hanh|ot|nam|hai san)(?: trong do)? khong$/.test(
-      raw,
+      ingredientQuestion,
     )
   const pointed =
     ordinal ||
+    cooking ||
     detail ||
     price ||
     /\b(cay khong|co xuong khong|gom gi)\b/.test(raw) ||
@@ -143,12 +175,54 @@ export function dishIdeas({
       context,
     }
   if (venue) {
-    if (refer && !explicit) return { searchKey: previous.key }
+    if (refer && !explicit && !(/\bca hai\b/.test(raw) && context.ideaFilter?.split))
+      return { searchKey: previous.key }
+    if (/\bca hai\b/.test(raw) && context.ideaFilter?.split && !explicit) {
+      const names = prior.map((d) => d.name.toLowerCase()).join(' và ')
+      return {
+        reply:
+          'Mình chưa có thực đơn xác nhận một quán bán cả ' +
+          names +
+          '. Bạn có thể tìm riêng từng món.',
+        context,
+        follow: prior.map((d) => 'Tìm quán bán ' + d.name.toLowerCase()),
+      }
+    }
+    if (request.multiple && !fixed && !request.either) {
+      const names = joinNames(request.wanted)
+      if (plan.veg || plan.avoid.length)
+        return {
+          reply:
+            'Mình chưa xác minh được quán có ' +
+            names +
+            ' và đáp ứng khẩu vị bạn đã chọn. Hãy hỏi quán về thành phần trước khi đặt.',
+          blocked: true,
+          context,
+          follow: ['Gợi ý món có ' + names, 'Bắt đầu lại'],
+        }
+      return {
+        reply:
+          'Mình chưa có thực đơn xác nhận quán phục vụ cả ' +
+          names +
+          ' quanh mốc này. Bạn có thể tìm trên bản đồ hoặc xem gợi ý món trước.',
+        search: names,
+        empty: true,
+        context: { ...next, items: [], leads: [], key: '' },
+        follow: ['Gợi ý món có ' + names, 'Tất cả các món'],
+      }
+    }
     return
   }
   const selected = known || (refer ? previous : null)
-  const question = questionWords.test(raw)
-  const direct = focusOf(explicit, positive, raw, prior.length)
+  const question = cooking || questionWords.test(raw)
+  const carry = !!context.ideaFilter && !explicit && (personal || quick)
+  const direct = carry
+    ? context.key
+    : personal || (quick && !explicit)
+      ? 'style'
+      : request.multiple || request.inherit
+        ? request.wanted[0]
+        : focusOf(explicit, positive, raw, prior.length)
   const method = methods.find(([, pattern]) => pattern.test(positive))?.[0]
   const light = /\b(an nhe|nhe bung|mon nhe|nhe nhang|an vat|nham nhi)\b/.test(positive)
   const filling = /\b(an no|bua chinh|an sang|an trua|an toi|chac bung|no|gia re|tiet kiem)\b/.test(
@@ -161,10 +235,13 @@ export function dishIdeas({
   const spicy = /\b(cay|sa te)\b/.test(positive)
   const refine =
     !!prior.length &&
+    !personal &&
+    !request.inherit &&
     !explicit &&
     (!otherFood.test(raw) || withRice) &&
     (more ||
       refer ||
+      quick ||
       one ||
       group ||
       withRice ||
@@ -181,7 +258,16 @@ export function dishIdeas({
       sour ||
       hasBudget ||
       /\bbo gioi han gia\b/.test(text))
-  if (!selected && !refine && !direct && !fixed) return
+  if (!selected && !refine && !direct && !fixed) {
+    if (cooking && !explicit && !prior.length)
+      return {
+        reply: 'Bạn muốn nấu món nào? Cho mình biết vài nguyên liệu đang có và số người ăn nhé.',
+        follow: ['Cách nấu bún bò giò heo', 'Cách nấu cá kho tộ', 'Cách nấu đậu hũ sốt cà chua'],
+        context,
+        clarify: true,
+      }
+    return
+  }
   if (
     !selected &&
     !refine &&
@@ -190,7 +276,7 @@ export function dishIdeas({
   )
     return
   // Preserve explicit venue searches and existing named-dish matches.
-  if (!selected && !refine) {
+  if (!selected && !refine && !request.multiple && !personal && !quick) {
     if (
       /\b(tim|co ban|dia diem|sdt|quan|gan|km|quanh)\b/.test(raw) &&
       !/\b(goi y|mon gi|an gi|mon nao|tim mon (?:an )?(?:co|tu))\b/.test(raw)
@@ -211,20 +297,30 @@ export function dishIdeas({
     )
       return
   }
-  // An explicit change of diet supersedes the previous subject. Do not
-  // blindly keep searching for the food that was just excluded.
-  if (
-    refine &&
-    !selected &&
-    hasExclusions &&
-    catalog
-      .filter((d) => d.topics.includes(context.key))
-      .every((d) => excludes(d.ingredients, plan.avoid))
-  )
-    return
   const target = selected || fixed
-  const topic = selected ? context.key : direct || fixed?.topics[0] || context.key
+  const maySuggest = (d) =>
+    !prefs.hidden.includes(d.id) &&
+    !(prefs.hidden.includes(5) && d.topics.includes('hai san')) &&
+    (!plan.veg || d.topics.includes('chay')) &&
+    !excludes(d.ingredients, plan.avoid)
+  const keep = (refine || request.inherit || carry) && !target
+  const seq = keep ? context.ideaFilter || {} : {}
+  let topic = selected ? context.key : direct || fixed?.topics[0] || context.key
+  let wanted =
+    request.multiple || request.inherit
+      ? request.wanted
+      : seq.wanted || (topic && topic !== 'style' ? [topic] : [])
+  if ((refine || request.inherit) && hasExclusions && !selected && wanted.length) {
+    wanted = wanted.filter((k) => catalog.some((d) => d.topics.includes(k) && maySuggest(d)))
+    if (!wanted.length) return
+    topic = wanted[0]
+  }
   if (!topic) return
+  const either =
+    wanted.length > 1 && (request.multiple || request.switchMode ? request.either : !!seq.either)
+  const split =
+    wanted.length > 1 && (request.split || (!request.multiple && !request.switchMode && seq.split))
+  const label = joinNames(wanted, either) || topicLabels[topic] || ''
   const state = {
     ...next,
     key: topic,
@@ -244,9 +340,14 @@ export function dishIdeas({
     context: { ...state, key: '' },
     follow: ['Tất cả các món', 'Bắt đầu lại'],
   })
-  const label = topicLabels[topic] || ''
-  const seq = refine && !target ? context.ideaFilter || {} : {}
   const filters = {
+    wanted,
+    either,
+    split,
+    personal: personal || seq.personal,
+    quick: quick || seq.quick,
+    minutes: timeMatch && quick ? Number(timeMatch[1]) : seq.minutes,
+    tight: timeMatch ? tight : seq.tight,
     rice: withRice || seq.rice,
     fillet: fillet || seq.fillet,
     sour: sour || seq.sour,
@@ -263,40 +364,26 @@ export function dishIdeas({
         ? 'no'
         : seq.style || (next.people > 1 ? 'nhom' : next.max ? 'no' : ''),
   }
-  // When multiple ingredients are requested, require all of them unless the
-  // user explicitly requested alternatives. Do not count a possible allergen.
-  const also = topicKeys.filter(
-    (k) =>
-      k !== topic &&
-      contains(positive, k) &&
-      (!k.startsWith(topic + ' ') || k === 'ca chua') &&
-      (!topic.startsWith(k + ' ') || topic === 'ca chua') &&
-      !['thit', 'chay', 'hai san'].includes(k) &&
-      (k !== 'luon' || /\b(?:va|hoac|voi) luon\b/.test(positive)),
-  )
-  const combined = /\b(va|hoac|hay|kem|voi|ca hai|vua co)\b/.test(positive)
-    ? also
-    : seq.combined || []
-  const either = /\b(hoac|hay)\b/.test(positive) || (seq.either && !also.length)
-  filters.combined = combined
-  filters.either = either
-  const eligible = catalog.filter((d) => {
-    if (
-      prefs.hidden.includes(d.id) ||
-      (prefs.hidden.includes(5) && d.topics.includes('hai san')) ||
-      (plan.veg && !d.topics.includes('chay')) ||
-      excludes(d.ingredients, plan.avoid)
+  const model = trainTaste(votes)
+  if (personal && !model.learned)
+    return stop(
+      'Bạn bấm Thích hoặc Không hợp bên cạnh một món trước nhé. Mình sẽ dùng lựa chọn đó để gợi ý trong cuộc trò chuyện này.',
     )
-      return false
+  const candidates = catalog.filter((d) => {
+    if (!maySuggest(d)) return false
     if (filters.skip.some((m) => d.facets.includes(m))) return false
-    if (target) return d.key === target.key
-    const matches = topic === 'style' || d.topics.includes(topic)
     if (
-      either
-        ? !(matches || combined.some((k) => d.topics.includes(k)))
-        : !(matches && combined.every((k) => d.topics.includes(k)))
+      filters.quick &&
+      (!recipeFor(d.key) ||
+        (filters.minutes != null &&
+          (filters.tight
+            ? recipeFor(d.key).minutes >= filters.minutes
+            : recipeFor(d.key).minutes > filters.minutes)))
     )
       return false
+    if (target) return d.key === target.key
+    if (cooking && !recipeFor(d.key)) return false
+    if (votes[d.key] === -1 || (filters.personal && votes[d.key] === 1)) return false
     return (
       (!filters.method || d.facets.includes(filters.method)) &&
       (!filters.rice || d.facets.includes('com')) &&
@@ -309,19 +396,14 @@ export function dishIdeas({
       (!filters.lean || d.facets.includes('it-dau'))
     )
   })
-  if (!eligible.length) {
-    const stopFor = plan.veg
-      ? 'Bạn đang chọn ăn chay. '
-      : plan.avoid.length
-        ? 'Bạn đang tránh ' + plan.avoid.join(', ').toLowerCase() + '. '
-        : ''
-    return stop(
-      stopFor +
-        'Mình chưa có món' +
-        (label ? ' ' + label : '') +
-        ' nào khớp đủ điều kiện. Bạn thử đổi nguyên liệu hoặc cách chế biến nhé.',
-    )
-  }
+  const eligible = candidates.filter(
+    (d) =>
+      target ||
+      !wanted.length ||
+      (either
+        ? wanted.some((k) => d.topics.includes(k))
+        : wanted.every((k) => d.topics.includes(k))),
+  )
   const seen = more && !explicit ? context.seenIdeas || [] : []
   const unseen = eligible.filter((d) => !seen.includes(d.key))
   const pool = unseen.length ? unseen : eligible
@@ -329,16 +411,112 @@ export function dishIdeas({
   // broad requests across different proteins instead of returning one family.
   const family = (d) => (d.topics.includes('ca') ? 'ca' : d.topics[0])
   const score = (d) =>
+    (filters.quick ? -12 * recipeFor(d.key).minutes : 0) +
+    (model.learned ? 6 * model.score(d) : 0) +
+    (wanted.length > 1
+      ? 0
+      : 2 * Number(d.topics[0] === topic && !['ca', 'hai san'].includes(topic)) +
+        Number(!['ca', 'hai san'].includes(topic) && contains(d.key, topic))) +
     8 * Number(d.facets.includes(filters.style)) +
-    4 * Number(!!filters.method && contains(d.key, filters.method)) +
-    2 * Number(d.topics[0] === topic && !['ca', 'hai san'].includes(topic)) +
-    Number(!['ca', 'hai san'].includes(topic) && contains(d.key, topic))
+    4 * Number(!!filters.method && contains(d.key, filters.method))
+  if (
+    (!eligible.length || split) &&
+    !target &&
+    !either &&
+    wanted.length > 1 &&
+    !request.hard &&
+    !one &&
+    !filters.quick &&
+    !cooking
+  ) {
+    const rank = (d) => score(d) - (seen.includes(d.key) ? 10 : 0)
+    const pair = coverMeal(candidates, wanted, rank)
+    if (pair.length) {
+      return {
+        reply:
+          (split
+            ? 'Mình tách ' + label + ' thành '
+            : 'Mình chưa có một món dùng đủ ' + label + '. Bạn có thể ghép ') +
+          pair.length +
+          ' món riêng nhé. ' +
+          pair
+            .map(
+              (d) => d.name + ' có ' + joinNames(wanted.filter((k) => d.topics.includes(k))) + '.',
+            )
+            .join(' '),
+        tags: tagsFor(next, plan),
+        ideas: pair,
+        split: true,
+        follow: [
+          'Gợi ý món khác',
+          'Tìm quán bán ' + pair[0].name.toLowerCase(),
+          eligible.length ? 'Gộp chung' : 'Tất cả các món',
+        ],
+        context: {
+          ...state,
+          ideas: pair,
+          ideaList: pair,
+          ideaFilter: { ...filters, split: true },
+          seenIdeas: [...new Set([...seen, ...pair.map((d) => d.key)])],
+        },
+      }
+    }
+  }
+  if (!eligible.length || split) {
+    const why = plan.veg
+      ? 'Bạn đang chọn ăn chay. '
+      : plan.avoid.length
+        ? 'Bạn đang tránh ' + plan.avoid.join(', ').toLowerCase() + '. '
+        : ''
+    const alternatives = wanted.filter((k) => candidates.some((d) => d.topics.includes(k)))
+    if (filters.quick) {
+      const bound =
+        filters.minutes != null
+          ? (filters.tight ? ' dưới ' : ' trong ') + filters.minutes + ' phút'
+          : ''
+      const noTime = stop(
+        why +
+          'Mình chưa có công thức' +
+          (label ? ' ' + label : '') +
+          ' phù hợp' +
+          bound +
+          '. Bạn có thể tăng thời gian hoặc đổi nguyên liệu.',
+      )
+      noTime.context = { ...state, ideaFilter: filters }
+      noTime.follow =
+        filters.minutes != null && filters.minutes < 60
+          ? ['Nấu trong 60 phút', 'Bắt đầu lại']
+          : noTime.follow
+      return noTime
+    }
+    const result = stop(
+      why +
+        'Mình chưa có ' +
+        (split ? 'đủ món riêng cho ' : 'món ') +
+        (label || 'ăn') +
+        ' khớp đủ điều kiện.',
+    )
+    if (wanted.length > 1 && alternatives.length) {
+      const choices = alternatives.slice(0, 2).map((k) => 'Gợi ý món ' + joinNames([k]))
+      if (request.hard && coverMeal(candidates, wanted, score).length)
+        choices.unshift('Tách thành hai món')
+      result.follow = [...choices, 'Bắt đầu lại']
+      result.context = { ...state, ideaFilter: filters }
+      result.reply += ' Bạn có muốn thử ' + joinNames(alternatives, true) + ' riêng không?'
+    }
+    return result
+  }
   pool.sort((a, b) => score(b) - score(a))
-  const cap = one ? 1 : /\b(hai|2) mon\b/.test(raw) ? 2 : 3
+  const cap = one || cooking ? 1 : /\b(hai|2) mon\b/.test(raw) ? 2 : 3
   const ideas = []
-  if (either && combined.length) {
-    for (const key of [topic, ...combined]) {
-      const d = pool.find((candidate) => candidate.topics.includes(key))
+  if (either) {
+    for (const key of wanted) {
+      const d =
+        pool.find(
+          (candidate) =>
+            candidate.topics.includes(key) &&
+            !wanted.some((k) => k !== key && candidate.topics.includes(k)),
+        ) || pool.find((candidate) => candidate.topics.includes(key))
       if (d && !ideas.includes(d) && ideas.length < cap) ideas.push(d)
     }
   }
@@ -349,7 +527,7 @@ export function dishIdeas({
       if (ideas.length === cap) break
     }
   for (const d of pool) {
-    if (ideas.length === cap) break
+    if (ideas.length >= cap) break
     if (!ideas.includes(d)) ideas.push(d)
   }
   const top = ideas[0]
@@ -364,7 +542,7 @@ export function dishIdeas({
   else if (target) {
     reply = top.name + ' · ' + top.detail
     if (checksIngredient) {
-      const part = raw.match(
+      const part = ingredientQuestion.match(
         /(?:co |chua )(?:thit )?(tom|ca|muc|cua|bo|ga|heo|trung|dau phong|lac|sua|hanh|ot|nam|hai san)\b/,
       )?.[1]
       const ingredient =
@@ -400,21 +578,64 @@ export function dishIdeas({
       subject +
       ' nhé. ' +
       top.detail
+  if (!price && !target && !more && wanted.length > 1) {
+    reply =
+      (either
+        ? 'Với ' + label + ', bạn thử '
+        : 'Muốn có cả ' + label + ' trong cùng một món, bạn thử ') +
+      subject +
+      ' nhé. ' +
+      top.detail
+  }
+  if (target && request.multiple && /\bco .+ khong\b/.test(raw)) {
+    const matches = request.wanted.every((k) => top.topics.includes(k))
+    reply =
+      top.name +
+      (matches ? ' trong gợi ý này có cả ' : ' chưa có đủ thông tin để xác nhận có cả ') +
+      joinNames(request.wanted) +
+      '. ' +
+      top.detail +
+      caution
+  }
+  if (filters.quick && !target && !price) {
+    reply =
+      top.name + ' mất khoảng ' + recipeFor(top.key).minutes + ' phút cho hai phần. ' + top.detail
+  }
+  if (!target && model.learned && !price) {
+    const neighbor = model.similarTo(top)
+    if (neighbor && model.score(top) > 0)
+      reply += ' Món này hợp với gu bạn đã chọn ở món ' + neighbor.name.toLowerCase() + '.'
+    else if (filters.personal)
+      reply += ' Mình đã tính đến các món bạn đánh dấu trong cuộc trò chuyện này.'
+  }
   if (bones || filters.fillet || (selected && context.ideaFilter?.fillet))
     reply +=
       ' Mình chưa thể xác nhận món đã lọc hết xương. Bạn nên dặn quán lọc kỹ và kiểm tra lại trước khi ăn.'
+  const recipe = cooking && recipeFor(top.key)
+  if (cooking) {
+    reply = recipe
+      ? 'Mình gợi ý cách nấu ' +
+        subject +
+        ' tại nhà. Bạn có thể đổi số người và tích những thứ đã có để lập danh sách đi chợ.'
+      : 'Mình chưa có công thức định lượng cho ' + subject + '. ' + top.detail
+  }
   const action = topic === 'hai san' && !target ? 'Tìm quán hải sản' : 'Tìm quán bán ' + subject
   return {
     reply,
-    tags: tagsFor(next, plan),
+    tags: tagsFor(next, plan).filter((t) => !recipe || !/^\d+ người$/.test(t)),
+    recipe: recipe || undefined,
+    quick: filters.quick,
     ideas,
     follow: [
       ...(eligible.length > ideas.length || !!target ? ['Gợi ý món khác'] : []),
       action,
-      'Tất cả các món',
+      wanted.length === 2 && !either && !target && coverMeal(candidates, wanted, score).length
+        ? 'Tách thành hai món'
+        : 'Tất cả các món',
     ],
     context: {
       ...state,
+      cookingKey: recipe ? top.key : undefined,
       ideas,
       ideaList: selected ? list : ideas,
       ideaFilter: selected ? context.ideaFilter : filters,

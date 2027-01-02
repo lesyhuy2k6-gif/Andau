@@ -1,3 +1,4 @@
+import DishReply from './DishReply.jsx'
 import { hasServer, mediaUrl } from './hosting.js'
 import { reasons } from './requests.js'
 import { live } from './facts.js'
@@ -30,6 +31,7 @@ import { contact } from './assistant.js'
 import './chat.css'
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition
 const prompts = [
+  [Utensils, 'Món có cả bò và heo'],
   [Utensils, 'Món gì có cá?'],
   [Utensils, 'Đặc sản gần đây'],
   [Coffee, 'Cà phê ngồi chill'],
@@ -126,6 +128,16 @@ export default function Chat({
   const [active, setActive] = useState(false)
   const [draft, write] = useState('')
   const [history, update] = useState([])
+  const [votes, setVotes] = useState({})
+  const turnId = useRef(0)
+  function vote(key, value) {
+    setVotes((previous) => {
+      const next = { ...previous }
+      if (next[key] === value) delete next[key]
+      else next[key] = value
+      return next
+    })
+  }
   const [ai, enable] = useState(false)
   const [busy, wait] = useState(false)
   const [notice, say] = useState('')
@@ -178,6 +190,7 @@ export default function Chat({
     pending.current = null
     wait(false)
     update([])
+    setVotes({})
     write('')
     say('')
     mic.current?.abort()
@@ -253,9 +266,10 @@ export default function Chat({
         : ctx,
       place,
       radius,
-      prefs,
+      { ...prefs, dishVotes: votes },
     )
-    const turn = { ...result, question }
+    if (/^bat dau lai[.!?]*$/.test(normalize(question))) setVotes({})
+    const turn = { ...result, question, turnId: ++turnId.current }
     if (result.center !== place) changePlace(result.center)
     if (result.range !== radius) setRadius(result.range)
     write('')
@@ -454,8 +468,8 @@ export default function Chat({
                   <img alt="" src={mediaUrl('/bowl.svg')} />
                   <h2>Hôm nay bạn muốn ăn gì?</h2>
                   <p>
-                    Hỏi mình món có nguyên liệu bạn thích, tìm quán theo giá hoặc chọn món cho cả
-                    nhóm.
+                    Kể mình nghe bạn có nguyên liệu gì, muốn tự nấu hay tìm quán. Bấm Thích để mình
+                    học gu của bạn trong cuộc trò chuyện này.
                   </p>
                   <div>
                     <button onClick={() => show('taste')}>
@@ -479,8 +493,8 @@ export default function Chat({
                   </div>
                 </div>
               ) : (
-                history.map((t, i) => (
-                  <div className="exchange" key={i}>
+                history.map((t) => (
+                  <div className="exchange" key={t.turnId}>
                     <div className="user-text">{t.question}</div>
                     <div className="bot-text">
                       <small>
@@ -501,26 +515,14 @@ export default function Chat({
                       {t.tags?.length > 0 && <div className="talk-tags">{t.tags.join(' · ')}</div>}
                     </div>
                     {t.ideas?.length > 0 && (
-                      <div className="idea-list">
-                        <div className="idea-title">Tìm món trên Google Maps</div>
-                        {t.ideas.map((dish, n) => (
-                          <a
-                            key={dish.key}
-                            href={searchNearby(dish.name, t.center)}
-                            target="_blank"
-                            rel="noreferrer"
-                            aria-label={'Tìm ' + dish.name + ' trên Google Maps'}
-                          >
-                            <span className="idea-number">{n + 1}</span>
-                            <span>
-                              <b>{dish.name}</b>
-                              {n > 0 && <small>{dish.detail}</small>}
-                            </span>
-                            <MapPin size={17} aria-hidden="true" />
-                          </a>
-                        ))}
-                        <p>Đây là gợi ý món ăn. Thực đơn tùy từng quán.</p>
-                      </div>
+                      <DishReply
+                        turn={t}
+                        votes={votes}
+                        onVote={vote}
+                        send={send}
+                        busy={busy || listening}
+                        current={last === t}
+                      />
                     )}
                     {t.choosePlace && (
                       <button className="spot-pick" onClick={() => show('location')}>
@@ -623,7 +625,11 @@ export default function Chat({
                               ? 'Tìm quán'
                               : q === 'Gợi ý món khác'
                                 ? 'Món khác'
-                                : 'Tất cả'}
+                                : q === 'Tách thành hai món'
+                                  ? 'Tách món'
+                                  : q === 'Gộp chung'
+                                    ? 'Gộp món'
+                                    : 'Tất cả'}
                           </span>
                         </>
                       ) : (

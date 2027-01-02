@@ -142,6 +142,30 @@ Trong Lịch trình, chọn số người, mở **Sổ chi tiêu** và lưu lị
 
 **Tổng hợp** hiển thị các nhóm chi phí, số đã trả và phần của từng người. **Chia tiền** gợi ý các khoản hoàn trả, không thực hiện chuyển tiền. Phần lẻ dưới một đồng được xử lý bằng cách chia các đồng dư cho những người đầu theo thứ tự trong nhóm được chọn. Chỉ các khoản ăn uống được so với ngân sách dự kiến. Sổ tự lưu trên thiết bị theo từng lịch. Dùng **Cập nhật lịch** để giữ thay đổi lịch trình. Khi xóa lịch trình, sổ đi kèm cũng bị xóa. Tệp **Tải bảng chia tiền** có tên và chi tiết hóa đơn. Chỉ gửi cho người cần xem.
 
+## Trợ lý món ăn và tự nấu
+
+Mở **Hỏi AI** ở góc dưới trang. Bạn có thể hỏi nhiều câu liên tiếp mà không phải nhập lại từ đầu.
+
+| Bạn hỏi | Kết quả mong đợi |
+| --- | --- |
+| Món gì có cá á? | Gợi ý món cá. |
+| Có cả thịt lợn và thịt bò thì sao? | Chuyển sang các món dùng cả hai loại thịt, như bún bò giò heo. |
+| Món thứ hai nấu thế nào cho 4 người? | Xem công thức nếu món có hướng dẫn. Đổi số người bằng dấu trừ và cộng. |
+| Thay bò bằng gà | Giữ thịt heo và tìm món có thêm gà. |
+| Tách thành hai món | Chọn món riêng cho mỗi nguyên liệu. **Gộp chung** hiện khi có thể ghép vào cùng một món. |
+| Bò hoặc heo đều được | Gợi ý lựa chọn từ từng nhóm. |
+| Nhà có trứng và cà chua, nấu gì trong 15 phút? | Lọc công thức theo thời gian và nguyên liệu. |
+
+**Học khẩu vị trong chat.** Bấm **Thích** hoặc **Không hợp**, sau đó bấm **Gợi ý theo gu vừa chọn** để xem món khác. Bấm lại một lựa chọn để bỏ. Mô hình hồi quy logistic nhỏ trong `src/mealMatch.js` học từ các lựa chọn hiện tại dựa trên nguyên liệu và cách chế biến. Trợ lý lọc điều kiện ăn kiêng trước khi xếp hạng. Phiếu chọn chỉ nằm trong bộ nhớ của trang. Nhấn **Trò chuyện mới** hoặc tải lại để xóa. Sổ tay và tùy chọn khẩu vị đã lưu được quản lý riêng.
+
+**Nấu ở nhà.** Danh mục có 122 gợi ý, trong đó 14 món có công thức định lượng trong `src/kitchen.js`. Bấm **Cách nấu**, chọn 1–12 người, tích thứ đã có và chép những nguyên liệu còn thiếu. Đổi số người sẽ tính lại lượng cần mua và bỏ các dấu tích để bạn kiểm tra lại. Thời gian là ước tính cho hai phần. Kiểm tra nhãn gia vị nếu có dị ứng. Công thức tại nhà và khả năng một quán bán món đó là hai thông tin riêng.
+
+**Hỏi theo giá thực đơn.** Vào **Hỏi AI → Đọc thực đơn**, dán mỗi dòng một món kèm giá, chẳng hạn `Bún bò 45k` và `Trà tắc 12k`. Chọn **Đọc giá → Hỏi theo thực đơn này**. Hỏi “2 người 120k kèm nước” sẽ được 114.000đ. Nhắn “bỏ nước” để tính lại còn 90.000đ. Có thể đổi số người hoặc quỹ cho mỗi người. Trợ lý bỏ qua dòng thiếu giá, dò thành phần theo tên món, báo số tiền thiếu nếu vượt quỹ. Các yêu cầu trong cửa sổ này tách riêng với chat. Phiếu chỉ đổi khi bạn bấm **Áp dụng vào phiếu**.
+
+**Kiểm thử.** Chạy `node test-menu-advice.mjs` để kiểm tra giá và ngân sách. Chạy `node test-meal-match.mjs` để thử các cặp nguyên liệu, điều kiện ăn kiêng, công thức và học khẩu vị. Chạy `npm run html` rồi `node test-kitchen-ui.mjs` với Chromium để thử trên bốn độ rộng màn hình. Bài thử `npm run test:vercel` và `npm run test:pages` kiểm tra thêm khi trình duyệt mất mạng.
+
+[Xem sáu hướng phát triển trợ lý và các tình huống kiểm thử](docs/huong-phat-trien-ai.md)
+
 ## Hỏi AI và tìm cà phê
 
 Với **Hỏi AI**, thử “Có 100k, đi 2 người, ăn tối gần Vincom Hà Tĩnh, không ăn cay, có chỗ để xe”. Ngân sách mặc định cho cả nhóm, trừ khi nói rõ “mỗi người”. Yêu cầu về chỗ đỗ xe cần thông tin từ Google đã tra trong phiên. Nếu thiếu, nhắn “Không cần chỗ để xe” để giữ các điều kiện khác. Nhóm nhiều người và truy vấn có chỗ đỗ xe dùng bộ lọc cục bộ ngay cả khi đã bật OpenAI.

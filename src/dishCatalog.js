@@ -182,5 +182,30 @@ add('Cà chua nhồi thịt', 'ca chua,heo', 'no com sot', 'Hành,Nấm', 'Thị
 add('Salad cà chua dưa leo', 'ca chua,rau,chay', 'nhe it-dau mat', '', 'Cà chua và dưa leo trộn dầu giấm, hợp khi muốn ăn nhẹ.')
 add('Súp cà chua', 'ca chua,chay', 'nhe it-dau nuoc', 'Hành', 'Súp nóng nấu từ cà chua chín xay với hành tây và nước dùng rau củ.')
 
+// These are explicit variants. Optional toppings of the generic dishes above
+// are not evidence that a particular version contains both proteins.
+add('Bún bò giò heo', 'bo,heo', 'nuoc no', 'Mắm,Tôm,Hành', 'Bắp bò thái lát và khoanh giò heo hầm mềm, ăn cùng bún sợi to và nước dùng thơm sả.', 2)
+add('Thịt viên bò heo sốt cà chua', 'bo,heo,ca chua', 'sot no com', 'Hành', 'Trộn thịt bò xay với thịt heo xay để viên thịt mềm, rồi rim trong sốt cà chua ăn với cơm.')
+add('Lẩu bò và ba chỉ heo', 'bo,heo,nam,rau', 'lau nuoc nhom', 'Đậu nành,Hành', 'Nhúng thịt bò và ba chỉ heo thái mỏng cùng nấm, rau cải trong nồi nước dùng nóng.')
+add('Bánh mì chảo bò xíu mại', 'bo,heo,trung,ca chua', 'ap-chao no', 'Lúa mì,Đậu nành,Hành', 'Thịt bò áp chảo, xíu mại thịt heo và trứng ốp la, ăn cùng bánh mì giòn.')
+add('Xiên nướng bò và heo', 'bo,heo,rau', 'nuong nhom', 'Đậu nành,Hành', 'Xiên thịt bò, nạc vai heo và ớt chuông, nướng thơm rồi ăn kèm rau.')
+add('Bò xào ba chỉ heo', 'bo,heo,rau', 'xao no com', 'Đậu nành,Hành', 'Đảo ba chỉ heo cho săn, thêm thịt bò thái mỏng và cải thìa, ăn với cơm nóng.')
+add('Cơm chiên bò và lạp xưởng', 'bo,heo,trung', 'chien rang no', 'Đậu nành,Hành', 'Cơm chiên với bò thái hạt lựu, lạp xưởng thịt heo và trứng.')
+add('Miến gà thịt băm', 'ga,heo,nam', 'nuoc no', 'Hành,Mắm', 'Miến chan nước luộc gà với gà xé, thịt heo băm và nấm hương.')
+add('Trứng hấp thịt băm', 'trung,heo', 'hap com it-dau', 'Hành,Mắm', 'Trứng đánh tan hấp với thịt heo xay và hành lá, mềm mịn, hợp ăn cùng cơm.')
+add('Bò xào bông cải', 'bo,rau', 'xao com', 'Đậu nành', 'Bông cải xanh giòn xào với thịt bò thái mỏng và tỏi.')
+add('Phở gà bò', 'ga,bo', 'nuoc no', 'Hành,Mắm', 'Bánh phở với gà xé và thịt bò chín thái lát, thêm hành và rau thơm.')
+add('Lẩu gà bò nấm', 'ga,bo,nam,rau', 'lau nuoc nhom', 'Hành', 'Nấu chín gà với nấm, rồi thêm bò thái mỏng và rau cải cho cả nhóm.')
+add('Cơm chiên gà trứng', 'ga,trung', 'chien rang no', 'Hành,Đậu nành', 'Hạt cơm săn, trứng tơi và gà xé, rắc thêm hành lá.')
+add('Gà xào nấm', 'ga,nam,rau', 'xao com', 'Đậu nành,Hành', 'Gà thái miếng xào cùng nấm và cải ngọt, ăn với cơm nóng.')
+add('Tôm xào trứng', 'tom,trung', 'xao com', 'Hành', 'Tôm bóc vỏ xào với trứng và hành lá.')
+add('Canh đậu hũ thịt băm', 'dau hu,heo,rau', 'nuoc it-dau com', 'Hành,Mắm', 'Đậu hũ non nấu cùng thịt heo băm và rau cải, dùng nóng.')
+add('Cá hồi sốt nấm', 'ca hoi,nam', 'sot com', 'Sữa', 'Cá hồi áp chảo với sốt nấm béo nhẹ, ăn cùng cơm.')
+add('Lẩu bò hải sản', 'bo,tom,muc,rau', 'lau nuoc nhom', 'Mắm,Hành', 'Lẩu thịt bò với tôm, mực và rau cải, hợp khi đi nhóm.')
+add('Chả cá thịt heo', 'ca,heo', 'chien com', 'Hành,Mắm', 'Thịt cá đã gỡ xương quết cùng thịt heo xay rồi chiên thành miếng, chấm nước mắm gừng.')
+add('Lẩu cá và bò', 'ca,bo,rau', 'lau nuoc nhom', 'Hành,Mắm', 'Lẩu phi lê cá và bò thái lát với rau, nhúng riêng từng loại cho chín.')
+add('Lẩu tôm nấm', 'tom,nam,rau', 'lau nuoc nhom', 'Hành', 'Tôm tươi nấu với nấm và rau, dùng kèm bún.')
+add('Trứng hấp đậu hũ', 'trung,dau hu', 'hap com it-dau', 'Hành,Đậu nành', 'Trứng hấp với đậu hũ non và hành lá, ăn nóng với cơm.')
+
 export const catalog = book
 export const byName = new Map(book.map((d) => [d.key, d]))

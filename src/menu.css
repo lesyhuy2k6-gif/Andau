@@ -201,3 +201,114 @@
     padding: 9px;
   }
 }
+
+.menu-advice {
+  padding: 10px 12px;
+  border: 1px solid #cde4d9;
+  border-radius: 14px;
+  margin: 6px 0 12px;
+  color: var(--pine);
+  background: #f6fbf7;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.menu-advice summary,
+.menu-advice form,
+.menu-hints,
+.menu-math {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.menu-advice summary {
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 25px;
+}
+.menu-advice summary:after {
+  content: '+';
+  margin-left: auto;
+  font-size: 18px;
+}
+.menu-advice[open] summary:after {
+  content: '−';
+}
+.menu-hints {
+  flex-wrap: wrap;
+  margin: 9px 0;
+}
+.menu-hints button {
+  border-radius: 18px;
+  border: 1px solid #d2e6df;
+  padding: 7px 10px;
+  background: white;
+  color: var(--pine);
+  font-size: 12px;
+}
+.menu-advice form {
+  background: white;
+  border-radius: 22px;
+  border: 1px solid #ccded6;
+  padding: 4px 4px 4px 12px;
+}
+.menu-advice form:focus-within {
+  border-color: var(--pine);
+}
+.menu-advice form input {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+  border: none;
+  color: #352b25;
+  font-size: 14px;
+  background: transparent;
+}
+.menu-advice form button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--pine);
+  color: white;
+}
+.menu-advice form button:disabled {
+  opacity: 0.5;
+}
+.menu-ask {
+  padding: 7px 12px;
+  background: #e3f0e9;
+  border-radius: 12px;
+  margin-left: auto;
+  width: fit-content;
+  max-width: 94%;
+  font-weight: 600;
+}
+.menu-limits {
+  font-size: 12px;
+  color: #4f6058;
+  margin: 8px 0;
+}
+.menu-math {
+  justify-content: space-between;
+  color: #312c26;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.menu-math b {
+  white-space: nowrap;
+}
+.menu-advice p {
+  color: #943415;
+  font-size: 13px;
+}
+.menu-advice .apply-menu {
+  background: var(--pine);
+  color: white;
+  margin: 3px 0;
+  border-radius: 12px;
+  padding: 9px 12px;
+  width: 100%;
+  font-size: 13px;
+  font-weight: 600;
+}

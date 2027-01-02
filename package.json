@@ -10,7 +10,7 @@
     "test:vercel": "npm run build:pages && node test-offline.mjs --vercel",
     "preview": "vite preview",
     "test": "node test.mjs",
-    "package": "npm run build && node package-site.mjs && node test-server.mjs && node test-links.mjs && node test-group.mjs && node test-v7.mjs && node test-accuracy.mjs && node test-dish-ideas.mjs && node test-vietnamese.mjs",
+    "package": "npm run build && node package-site.mjs && node test-server.mjs && node test-links.mjs && node test-group.mjs && node test-v7.mjs && node test-accuracy.mjs && node test-dish-ideas.mjs && node test-vietnamese.mjs && node test-meal-match.mjs && node test-menu-advice.mjs",
     "offline": "node standalone.mjs && node test-local.mjs",
     "start": "node start.mjs",
     "html": "node standalone.mjs",
@@ -18,7 +18,7 @@
     "test:group": "node test-group.mjs && node test-along.mjs && node test-book.mjs",
     "test:discovery": "node test-v7.mjs && npm run html && node test-discovery.mjs",
     "test:v11": "npm run html && npm run package && node test-v11.mjs && node test-v11-ui.mjs && node test-menu-ui.mjs && node test-offline.mjs",
-    "test:all": "npm run test:v11 && npm test && node test-chat.mjs && node test-local.mjs && node test-discovery.mjs && node test-address-ui.mjs && node test-pair.mjs && node test-share.mjs && node test-ranking.mjs && node test-trip.mjs && node test-along.mjs && node test-book.mjs && node test-portable.mjs",
+    "test:all": "npm run test:v11 && npm test && node test-chat.mjs && node test-kitchen-ui.mjs && node test-local.mjs && node test-discovery.mjs && node test-address-ui.mjs && node test-pair.mjs && node test-share.mjs && node test-ranking.mjs && node test-trip.mjs && node test-along.mjs && node test-book.mjs && node test-portable.mjs",
     "test:accuracy": "node test-accuracy.mjs && npm run html && node test-address-ui.mjs"
   },
   "keywords": [],

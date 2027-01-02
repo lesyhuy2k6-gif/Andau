@@ -352,6 +352,7 @@ export function suggest(text, context, place, radius, prefs) {
   const next = {
     ...context,
     ideas: undefined,
+    cookingKey: undefined,
     ideaList: undefined,
     choiceList: undefined,
     ideaFilter: undefined,

@@ -1,3 +1,4 @@
+import { checkKitchen } from './test-kitchen-ui.mjs'
 import { checkFishConversation } from './test-chat-flow.mjs'
 import { createServer } from 'node:http'
 import { chromium } from 'playwright'
@@ -118,6 +119,7 @@ try {
   assert(paths.every((p) => p.startsWith(base) && !p.includes('/api/') && !p.includes('.zip')))
   await ctx.setOffline(true)
   await p.reload()
+  if (pages) await checkKitchen(p)
   await checkFishConversation(p)
   await p.click('.meetEntry')
   await p.click('.showMeetMap')

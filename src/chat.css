@@ -649,9 +649,6 @@ dialog.talk {
   color: #145c4c;
   text-decoration: none;
 }
-.idea-list a + a {
-  border-top: 1px solid var(--line);
-}
 .idea-list a:hover b,
 .idea-list a:focus-visible b {
   text-decoration: underline;
@@ -694,10 +691,179 @@ dialog.talk {
     min-height: 38px;
     font-size: 12px;
   }
-  .talk .idea-actions button[aria-label^="Tìm quán"] {
+  .talk .idea-actions button[aria-label^='Tìm quán'] {
     color: #145c4c;
     background: #ebf6ef;
     border-color: #c9e8d9;
     font-weight: 700;
+  }
+}
+
+.idea-row + .idea-row {
+  border-top: 1px solid var(--line);
+}
+.idea-row {
+  padding-bottom: 8px;
+}
+.idea-row a {
+  padding: 10px 0 5px;
+}
+.idea-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  padding-left: 34px;
+}
+.talk .idea-tools button {
+  font-size: 12px;
+  gap: 5px;
+  border-radius: 16px;
+  padding: 6px 8px;
+  min-height: 32px;
+  color: #695d54;
+  background: transparent;
+  white-space: nowrap;
+}
+.talk .idea-tools .idea-cook {
+  background: #fff3e9;
+  color: #a43a14;
+  font-weight: 600;
+}
+.talk .idea-tools button[aria-pressed='true'] {
+  background: #dff4e9;
+  color: #0c5c46;
+  font-weight: 700;
+}
+.talk .idea-tools button:last-child[aria-pressed='true'] {
+  background: #fde7df;
+  color: #a1341a;
+}
+.talk .idea-tools button:hover {
+  box-shadow: inset 0 0 0 1px #cabfb3;
+}
+.talk .chat-learn,
+.talk .cook-copy {
+  padding: 10px;
+  gap: 7px;
+  border-radius: 12px;
+  color: #125745;
+  background: #e9f7f0;
+  width: 100%;
+  font-size: 13px;
+  font-weight: 650;
+  margin: 4px 0 9px;
+}
+.chat-learn:hover,
+.cook-copy:hover {
+  box-shadow: inset 0 0 0 1px #9cc9b7;
+}
+.cook-card {
+  background: white;
+  border-radius: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  margin: 10px 0 0;
+}
+.cook-title,
+.cook-serving,
+.cook-serving span,
+.cook-serving div,
+.cook-card label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cook-title {
+  color: #145c4c;
+  font-size: 16px;
+}
+.cook-title svg {
+  flex: none;
+}
+.cook-serving {
+  justify-content: space-between;
+  margin: 10px 0 14px;
+  font-size: 13px;
+  color: #635649;
+  flex-wrap: wrap;
+}
+.cook-serving span {
+  gap: 4px;
+}
+.cook-serving strong {
+  min-width: 59px;
+  text-align: center;
+  color: #145c4c;
+  font-size: 14px;
+}
+.cook-serving button {
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  color: #145c4c;
+  background: #e9f7f0;
+}
+.cook-card button:disabled {
+  opacity: 0.55;
+}
+.cook-card h4 {
+  margin: 9px 0 4px;
+  font-size: 14px;
+}
+.cook-card h4 span,
+.cook-card small {
+  font-weight: 400;
+  color: #76685c;
+  font-size: 12px;
+}
+.cook-card p {
+  white-space: pre-wrap;
+  user-select: text;
+  font-size: 13px;
+}
+.cook-card label {
+  min-height: 34px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.cook-card input {
+  accent-color: #127155;
+  width: 17px;
+  height: 17px;
+}
+.cook-card input:checked + span {
+  text-decoration: line-through;
+  color: #706761;
+}
+.cook-card ol {
+  margin: 6px 0 10px;
+  padding-left: 20px;
+}
+.cook-card li {
+  padding-left: 4px;
+  margin: 5px 0;
+}
+.cook-card li::marker {
+  color: #145c4c;
+  font-weight: 700;
+}
+@media (max-width: 420px) {
+  .idea-tools {
+    padding-left: 0;
+    justify-content: space-between;
+  }
+  .talk .idea-tools button {
+    font-size: 11px;
+    gap: 4px;
+    padding: 6px;
+  }
+}
+@media (max-width: 350px) {
+  .talk .idea-tools button:not(.idea-cook) svg {
+    display: none;
+  }
+  .idea-list {
+    padding: 10px;
   }
 }

@@ -1,3 +1,4 @@
+import MenuAdvice from './MenuAdvice.jsx'
 import { hasServer } from './hosting.js'
 import React, { useEffect, useState, useRef } from 'react'
 import {
@@ -55,8 +56,7 @@ function PhotoReader({ append }) {
   const [busy, wait] = useState(false)
   const [status, say] = useState('')
   useEffect(() => {
-    if (!hasServer() || !window.createImageBitmap)
-      return
+    if (!hasServer() || !window.createImageBitmap) return
     const ctrl = new AbortController()
     fetch('/api/chat', { signal: ctrl.signal })
       .then((r) => (r.ok ? r.json() : {}))
@@ -341,6 +341,24 @@ export default function Menu({ Modal, close, prefs }) {
                 ))}
               </details>
             )}
+            <MenuAdvice
+              rows={rows}
+              defaults={{
+                people,
+                budget,
+                includeDrink: drink,
+                variety: true,
+                veg: prefs.veg,
+                avoid: prefs.avoid,
+              }}
+              apply={(selected, settings) => {
+                set(selected)
+                count(String(settings.people))
+                limit(String(settings.budget / 1000))
+                include(settings.includeDrink)
+                say('Đã áp dụng lựa chọn từ cuộc trò chuyện. Hãy kiểm tra phiếu trước khi gọi.')
+              }}
+            />
             <div className="orderFields" onChange={() => say('')}>
               <label>
                 Số người

@@ -5,7 +5,7 @@ const drinks =
 const sides =
   /^(them |goi them|rau them|topping|da vien|khan |phi |phu phi|vat |thue |khuyen mai|tong |thanh tien|tam tinh|giam gia|ship |combo |set |size )/
 const terms = {
-  'Hải sản': ['hải sản', 'tôm', 'mực', 'ốc', 'cua', 'ghẹ', 'hàu', 'nghêu', 'sò', 'bạch tuộc'],
+  'Hải sản': ['hải sản', 'cá', 'tôm', 'mực', 'ốc', 'cua', 'ghẹ', 'hàu', 'nghêu', 'sò', 'bạch tuộc'],
   Cá: ['cá', 'chả cá', 'nước mắm'],
   'Thịt heo': ['heo', 'lợn', 'sườn', 'ba chỉ', 'xá xíu'],
   'Thịt bò': ['bò', 'bít tết'],
@@ -24,7 +24,7 @@ export function flags(name, avoid) {
     .toLowerCase()
     .replace(/[^\p{L}]+/gu, ' ')
     .trim()
-  const plain = ' ' + normalize(lower).replace(/\bca phe\b/g, 'cafe') + ' '
+  const plain = ' ' + normalize(lower).replace(/\bca (?:phe|chua|rot|tim|phao|ri)\b/g, ' ') + ' '
   return avoid.filter((t) =>
     (terms[t] || [t.toLowerCase()]).some(
       (w) =>
