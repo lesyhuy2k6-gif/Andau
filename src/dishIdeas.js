@@ -3,6 +3,7 @@
 import { catalog, byName, topicLabels } from './dishCatalog.js'
 import { recipeFor } from './kitchen.js'
 import { excludes } from './assistant.js'
+import { fitsSeafood, onlyTag } from './seafood.js'
 import { mealRequest, coverMeal, joinNames, trainTaste } from './mealMatch.js'
 
 const contains = (s, t) => (' ' + s + ' ').includes(' ' + t + ' ')
@@ -56,6 +57,7 @@ const tagsFor = (next, plan) =>
         'k' +
         (next.people > 1 ? (next.perHead ? '/người' : ' cả nhóm') : ''),
     plan.veg && 'Món chay',
+    plan.seafoodOnly && onlyTag(plan.seafoodOnly),
     plan.avoid.length &&
       'Tránh ' + plan.avoid.join(', ').toLowerCase() + '. Hỏi quán về thành phần và tiếp xúc chéo.',
   ].filter(Boolean)
@@ -228,7 +230,8 @@ export function dishIdeas({
   const filling = /\b(an no|bua chinh|an sang|an trua|an toi|chac bung|no|gia re|tiet kiem)\b/.test(
     positive,
   )
-  const wantsSoup = /\b(mon nuoc|mon nong|do nong|nhieu nuoc|nuoc dung)\b/.test(positive)
+  const wantsSoup =
+    plan.keepSoup || /\b(mon nuoc|mon nong|do nong|nhieu nuoc|nuoc dung)\b/.test(positive)
   const fresh = /\b(mat mat|mon mat|thanh mat|an mat|nao mat|do mat)\b/.test(positive)
   const lean = /\b(it dau|it mo|thanh dam|healthy|giam can)\b/.test(positive)
   const sour = /\b(do chua|vi chua|mon chua|nao chua|nau chua|canh chua)\b/.test(positive)
@@ -302,6 +305,7 @@ export function dishIdeas({
     !prefs.hidden.includes(d.id) &&
     !(prefs.hidden.includes(5) && d.topics.includes('hai san')) &&
     (!plan.veg || d.topics.includes('chay')) &&
+    fitsSeafood(d, plan.seafoodOnly) &&
     !excludes(d.ingredients, plan.avoid)
   const keep = (refine || request.inherit || carry) && !target
   const seq = keep ? context.ideaFilter || {} : {}
@@ -534,7 +538,9 @@ export function dishIdeas({
   const top = ideas[0]
   const caution = ' Hỏi quán về thành phần nếu bạn bị dị ứng.'
   const subject = top.name[0].toLowerCase() + top.name.slice(1)
-  let reply = 'Mình chọn ' + subject + ' nhé. ' + top.detail
+  let reply = plan.seafoodOnly
+    ? 'Bạn thử ' + subject + ' nhé. ' + top.detail
+    : 'Mình chọn ' + subject + ' nhé. ' + top.detail
   if (price)
     reply =
       'Mình chưa có giá thực đơn cho ' +
@@ -623,7 +629,10 @@ export function dishIdeas({
   const action = topic === 'hai san' && !target ? 'Tìm quán hải sản' : 'Tìm quán bán ' + subject
   return {
     reply,
-    tags: tagsFor(next, plan).filter((t) => !recipe || !/^\d+ người$/.test(t)),
+    tags: [
+      ...(filters.soup && plan.seafoodOnly ? ['Món nước'] : []),
+      ...tagsFor(next, plan),
+    ].filter((t) => !recipe || !/^\d+ người$/.test(t)),
     recipe: recipe || undefined,
     quick: filters.quick,
     ideas,

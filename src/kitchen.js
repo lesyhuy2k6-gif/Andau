@@ -244,6 +244,24 @@ recipe(
     'Xào chín thịt bò với nước tương, cho nấm vào đảo đều rồi dùng nóng.',
   ],
 )
+recipe(
+  'Cháo cua bí đỏ',
+  35,
+  [
+    [90, 'g', 'gạo tẻ'],
+    [120, 'g', 'thịt cua đã nấu chín, gỡ vỏ'],
+    [160, 'g', 'bí đỏ gọt vỏ'],
+    [850, 'ml', 'nước lọc'],
+    [10, 'g', 'hành lá'],
+    [2, 'g', 'muối'],
+  ],
+  [
+    'Vo gạo, cho vào nồi cùng nước lọc. Đun sôi rồi hạ nhỏ lửa và khuấy đều cho gạo nở.',
+    'Cắt bí đỏ thành hạt lựu. Khi gạo bắt đầu mềm, cho bí vào nấu đến khi nhừ.',
+    'Nhặt kỹ mảnh vỏ còn sót trong thịt cua. Cho thịt cua vào cháo, khuấy và đun sôi lại đến khi nóng đều.',
+    'Nêm muối vừa miệng, rắc hành lá đã rửa sạch và thái nhỏ. Dùng khi còn ấm.',
+  ],
+)
 export const recipeFor = (key) => book.get(key)
 export function groceries(recipe, people) {
   const count = Math.max(1, Math.min(12, Math.trunc(people) || 1))

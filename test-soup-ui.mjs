@@ -103,6 +103,48 @@ export async function checkSoup(p, base, shot) {
   await send('nhưng không phải hải sản')
   await noDirections()
   assert.match(await last.innerText(), /món nước không hải sản/i)
+  const changeMind = async () => {
+    await button('Trò chuyện mới').click()
+    await gps()
+    await send('tôi muốn ăn món nào có nước nhưng không phải hải sản dưới 50k')
+    await send('thế món nào đó có cua')
+    await button('Chỉ ăn cua').waitFor()
+    await button('Vẫn tránh hải sản').waitFor()
+    await noDirections()
+    assert.match(await last.innerText(), /vẫn tránh các loại hải sản khác/)
+  }
+  const crabOnly = async () => {
+    await last.locator('.idea-pick').first().waitFor()
+    await noDirections()
+    assert.deepEqual(await last.locator('.idea-pick b').allTextContents(), [
+      'Cháo cua bí đỏ',
+      'Canh cua rau đay',
+    ])
+    assert.match(await last.locator('.talk-tags').innerText(), /Món nước.*50k.*cua/)
+    assert.match(await p.locator('.talk-area').innerText(), /10 km/)
+    await fits()
+  }
+  await changeMind()
+  if (shot) await shot('confirm')
+  await send('có thể là hải sản nhưng mà là cua')
+  await crabOnly()
+  if (shot) await shot('crab')
+  await last.getByRole('button', { name: 'Tìm quán gần đây cho món Cháo cua bí đỏ' }).click()
+  await last.locator('.user-text').filter({ hasText: 'Tìm quán bán cháo cua bí đỏ' }).waitFor()
+  assert.match(await last.innerText(), /chưa xác nhận.+cháo cua bí đỏ.+10 km/i)
+  await noDirections()
+  await changeMind()
+  await button('Chỉ ăn cua').click()
+  await crabOnly()
+  await last.getByRole('button', { name: 'Cách nấu Cháo cua bí đỏ' }).click()
+  await last.locator('.cook-card').waitFor()
+  assert.match(await last.locator('.cook-card').innerText(), /35 phút/)
+  await changeMind()
+  await button('Vẫn tránh hải sản').click()
+  await last.getByText('Vẫn tránh hải sản', { exact: true }).waitFor()
+  assert.match(await last.innerText(), /tránh hải sản.*|món nước không hải sản/i)
+  assert.equal(await last.locator('.idea-pick').count(), 0)
+  await noDirections()
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const b = await chromium.launch({

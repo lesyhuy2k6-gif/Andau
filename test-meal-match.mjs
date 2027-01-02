@@ -148,7 +148,7 @@ for (const d of catalog) {
     assert(items.every((x) => x.amount > 0 && x.label.includes(x.name)))
   }
 }
-assert.equal(recipes, 14)
+assert.equal(recipes, 15)
 assert.equal(groceries(recipeFor(mix.ideas[1].key), 4)[0].amount, 300)
 const liked = mix.ideas[1],
   disliked = mix.ideas[0]

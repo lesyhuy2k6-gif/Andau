@@ -207,5 +207,9 @@ add('Lẩu cá và bò', 'ca,bo,rau', 'lau nuoc nhom', 'Hành,Mắm', 'Lẩu phi
 add('Lẩu tôm nấm', 'tom,nam,rau', 'lau nuoc nhom', 'Hành', 'Tôm tươi nấu với nấm và rau, dùng kèm bún.')
 add('Trứng hấp đậu hũ', 'trung,dau hu', 'hap com it-dau', 'Hành,Đậu nành', 'Trứng hấp với đậu hũ non và hành lá, ăn nóng với cơm.')
 
+// These variants use salt and water, without stock or seasoning from other seafood.
+add('Cháo cua bí đỏ', 'cua', 'nuoc nhe it-dau', 'Hành', 'Cháo mềm, thịt cua gỡ và bí đỏ. Nấu bằng nước lọc, nêm muối và thêm hành lá.')
+add('Canh cua rau đay', 'cua,rau', 'nuoc com it-dau', '', 'Canh cua đồng nấu rau đay và mướp, nêm muối, ăn cùng cơm nóng.')
+
 export const catalog = book
 export const byName = new Map(book.map((d) => [d.key, d]))

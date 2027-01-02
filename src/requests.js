@@ -216,6 +216,7 @@ export const isSeafood = (key) =>
 export function askFirst(key, center, range, prefs, plan, next) {
   if (
     !isSeafood(key) ||
+    plan.seafoodOnly ||
     prefs.checked ||
     prefs.hidden.includes(5) ||
     plan.veg ||

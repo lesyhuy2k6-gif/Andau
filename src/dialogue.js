@@ -1,6 +1,7 @@
 import { chatWords, ingredientWords, selection, chatBudget } from './vietnamese.js'
 import { byName, topicLabels } from './dishCatalog.js'
 import { dishIdeas } from './dishIdeas.js'
+import { answerSeafood, fitsSeafood, onlyTag, seafoodChange } from './seafood.js'
 import {
   explicitFood,
   directMatch,
@@ -94,7 +95,7 @@ const priority = (text) => {
   return ''
 }
 export function suggest(text, context, place, radius, prefs) {
-  const s = chatWords(text)
+  const s = answerSeafood(chatWords(text), context.pendingSeafood)
   const issue = reportIntent(s)
   if (issue >= 0) {
     const which = s.match(/(?:quan|so|thu) (?:thu )?(1|2|3|mot|hai|ba|dau tien)\b/)?.[1]
@@ -307,9 +308,23 @@ export function suggest(text, context, place, radius, prefs) {
       { blocked: true, empty: true, context: { ...context, items: [], leads: [] } },
     )
   const parse = interpret(clause)
-  const positive = ingredientWords(parse.remaining)
+  const veg = parse.veg || (!!context.veg && !s.includes('khong chay'))
   let explicit = explicitFood(parse.remaining)
-  const avoid = [...new Set([...(context.avoid || []), ...parse.avoid])]
+  const seafood = seafoodChange({
+    text,
+    raw: parse.remaining.trim(),
+    explicit,
+    context,
+    prefs,
+    excluded: parse.avoid,
+    veg,
+  })
+  if (seafood.target) {
+    explicit = seafood.target
+    parse.remaining = parse.remaining.replace(/\bhai san\b/g, seafood.target)
+  }
+  const positive = ingredientWords(parse.remaining)
+  const { avoid, seafoodOnly } = seafood.state
   const unsupported = avoid.filter(
     (t) => !restrictions.includes(t) && t !== 'Thịt' && t !== 'Thịt vịt',
   )
@@ -319,14 +334,19 @@ export function suggest(text, context, place, radius, prefs) {
         unsupported.join(', ').toLowerCase() +
         '. Hãy xác nhận thành phần và nguy cơ tiếp xúc chéo trực tiếp với quán.',
       [],
-      { blocked: true, context: { ...context, avoid }, follow: ['Bắt đầu lại'] },
+      { blocked: true, context: { ...context, ...seafood.state }, follow: ['Bắt đầu lại'] },
     )
-  const veg = parse.veg || (!!context.veg && !s.includes('khong chay'))
   const max = /\b(bo gioi han gia|khong gioi han|gia nao cung duoc)\b/.test(s)
     ? 0
     : amount || context.max || 0
   const plan = {
     avoid: [...new Set([...prefs.avoid, ...avoid])],
+    seafoodOnly,
+    keepSoup: !!(
+      (context.soup || context.ideaFilter?.soup) &&
+      seafood.changed &&
+      !avoidMethods.length
+    ),
     veg: !!(prefs.veg || veg),
     max: max / (perHead ? 1 : people),
     phone: false,
@@ -344,6 +364,7 @@ export function suggest(text, context, place, radius, prefs) {
     (!max || f.max * (perHead ? 1 : people) <= max) &&
     (!park || parking(f)) &&
     (!requireOpen || openNow(f) === true) &&
+    fitsSeafood(f, seafoodOnly) &&
     accepts(f, plan)
   const next = {
     ...context,
@@ -355,7 +376,7 @@ export function suggest(text, context, place, radius, prefs) {
     ideaFilter: undefined,
     returnTo: undefined,
     seenIdeas: undefined,
-    avoid,
+    ...seafood.state,
     veg,
     max,
     people,
@@ -365,6 +386,21 @@ export function suggest(text, context, place, radius, prefs) {
     mode,
     activeOnly,
     hour,
+  }
+  if (seafood.reply) {
+    const soup = !!(context.soup || context.ideaFilter?.soup || /\bmon nuoc\b/.test(positive))
+    return out(seafood.reply, [], {
+      localOnly: true,
+      blocked: true,
+      clarify: !!seafood.state.pendingSeafood,
+      leads: [],
+      context: { ...next, soup, items: [], key: '', venue: '', intent: '', ingredient: '' },
+      tags: [
+        soup && 'Món nước',
+        max && 'Tối đa ' + max + 'k' + (people > 1 ? (perHead ? ' mỗi người' : ' cả nhóm') : ''),
+      ].filter(Boolean),
+      follow: seafood.follow,
+    })
   }
   if (/^(so sanh( cac quan| gia| cac mon)?|quan nao dang chon|soan loi hoi quan)$/.test(s)) {
     if (s.startsWith('so sanh') && context.ideas?.length) {
@@ -565,7 +601,16 @@ export function suggest(text, context, place, radius, prefs) {
       hasExclusions: parse.avoid.length > 0,
     })
   if (idea?.searchKey) explicit = idea.searchKey
-  else if (idea) return out(idea.reply, [], { ...idea, leads: [], localOnly: true })
+  else if (idea) {
+    const { reply, ...details } = idea
+    const acknowledgment =
+      seafood.changed && idea.ideas?.length
+        ? seafoodOnly
+          ? 'Được, mình chỉ chọn ' + topicLabels[seafoodOnly] + ' trong nhóm hải sản. '
+          : 'Mình đã bỏ điều kiện tránh hải sản trong cuộc trò chuyện. '
+        : ''
+    return out(acknowledgment + reply, [], { ...details, leads: [], localOnly: true })
+  }
   if (avoidMethods.length && !idea)
     return out(
       'Mình chưa thể xác nhận cách chế biến tại từng quán. Bạn thử hỏi món theo nguyên liệu, ví dụ “cá không chiên” nhé.',
@@ -953,6 +998,7 @@ export function suggest(text, context, place, radius, prefs) {
   next.shown = others
   const tags = [
     next.soup && 'Món nước',
+    seafoodOnly && next.key !== 'ca phe' && onlyTag(seafoodOnly),
     next.intent && intentText[next.intent],
     activeOnly && 'Yêu cầu xác nhận hoạt động',
     hour != null &&
@@ -1035,17 +1081,17 @@ export function suggest(text, context, place, radius, prefs) {
     }
   } else if (context.returnTo && !refresh) next.returnTo = context.returnTo
   if (next.soup && !items.length) {
-    const seafood = plan.avoid.includes('Hải sản')
+    const avoidsSeafood = plan.avoid.includes('Hải sản')
     const areaLabel =
       center.type === 'gps' ? 'vị trí của bạn (' + cities[center.city] + ')' : center.name
     const dish = search ? 'món nước phù hợp với “' + search + '”' : 'món nước'
-    const exclusion = seafood ? ' không hải sản' : ''
+    const exclusion = avoidsSeafood ? ' không hải sản' : ''
     const local =
       'trong ' + (Number.isInteger(range) ? range + ' km' : km(range)) + ' quanh ' + areaLabel
     // A phone contact is a way to ask, never a match or a destination.
     // Do not infer a specific soup, price or allergen-safe broth from "chay".
     const canAsk =
-      seafood &&
+      avoidsSeafood &&
       plan.avoid.length === 1 &&
       !search &&
       !next.venue &&
@@ -1068,7 +1114,7 @@ export function suggest(text, context, place, radius, prefs) {
     let message = 'Mình chưa xác nhận được quán nào có ' + dish + exclusion + ' ' + local + '.'
     if (leads.length)
       message += ' Bạn thử hỏi quán chay bên dưới về bún nấm nấu bằng nước rau củ nhé.'
-    else if (seafood)
+    else if (avoidsSeafood)
       message +=
         ' Hãy hỏi kỹ về nước mắm, tôm khô và dụng cụ dùng chung, nhất là nếu bạn bị dị ứng.'
     return out(message, [], {

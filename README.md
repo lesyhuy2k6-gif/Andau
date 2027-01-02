@@ -68,6 +68,8 @@ Bạn cũng có thể thử “Tôi muốn ăn món gì đó hải sản”. B�
 
 Thử hỏi “Tôi muốn ăn món nào có nước nhưng không phải hải sản”. Trợ lý sẽ giữ điều kiện tránh hải sản khi bạn hỏi “Quán khác” hoặc đổi bán kính. Nếu chưa xác nhận được quán phù hợp, trợ lý sẽ báo rõ. Thẻ **Chỉ để gọi hỏi** là thông tin liên hệ, chưa xác nhận quán bán món. Chỉ thẻ kết quả có địa điểm cụ thể mới có nút bản đồ. Nút này mở ghim tham khảo hoặc mã địa điểm đã đối chiếu.
 
+Bạn có thể đổi ý ngay trong cuộc trò chuyện. Ví dụ, sau khi chọn món nước dưới 50k và tránh hải sản, hãy hỏi “Thế món nào đó có cua?”. Chọn **Chỉ ăn cua** hoặc nói “Có thể là hải sản nhưng mà là cua”. Trợ lý giữ mức tiền, bán kính và món nước, đồng thời loại các món có thêm hải sản khác theo thành phần đã ghi. Chọn **Vẫn tránh hải sản** nếu bạn muốn giữ lựa chọn ban đầu. Khẩu vị đã lưu và thông tin dị ứng vẫn được ưu tiên.
+
 Các gợi ý món ăn dựa trên cách chế biến thường gặp. Hãy kiểm tra thực đơn, giá và thành phần với quán, đặc biệt khi có dị ứng.
 
 1. **Hẹn ở giữa** trên trang chủ. Chọn từ hai đến bốn mốc và phương tiện. Thử người thứ nhất đi xe máy từ Bảo tàng Hà Tĩnh, người thứ hai đi bộ từ Sân vận động Hà Tĩnh. Chế độ Công bằng giảm thời gian của người đi lâu nhất. Chế độ Tổng thời gian ưu tiên tổng số phút thấp nhất. Giá thấp so theo giá cao nhất một phần. Có thể giới hạn thời gian, giá, mục đích và tình trạng trong giờ mở cửa. Tính trên toàn khu vực theo khẩu vị hiện tại, không giới hạn ở bán kính trang chủ.
@@ -177,7 +179,7 @@ Mở **Hỏi AI**, chọn vị trí và bán kính. Bạn có thể hỏi nhiề
 
 **Học khẩu vị trong chat.** Bấm **Thích** hoặc **Không hợp**, sau đó bấm **Gợi ý theo gu vừa chọn** để xem món khác. Bấm lại một lựa chọn để bỏ. Mô hình hồi quy logistic nhỏ trong `src/mealMatch.js` học từ các lựa chọn hiện tại dựa trên nguyên liệu và cách chế biến. Trợ lý lọc điều kiện ăn kiêng trước khi xếp hạng. Phiếu chọn chỉ nằm trong bộ nhớ của trang. Nhấn **Trò chuyện mới** hoặc tải lại để xóa. Sổ tay và tùy chọn khẩu vị đã lưu được quản lý riêng.
 
-**Nấu ở nhà.** Danh mục có 122 gợi ý, trong đó 14 món có công thức định lượng trong `src/kitchen.js`. Bấm **Cách nấu**, chọn 1–12 người, tích thứ đã có và chép những nguyên liệu còn thiếu. Đổi số người sẽ tính lại lượng cần mua và bỏ các dấu tích để bạn kiểm tra lại. Thời gian là ước tính cho hai phần. Kiểm tra nhãn gia vị nếu có dị ứng. Công thức tại nhà và khả năng một quán bán món đó là hai thông tin riêng.
+**Nấu ở nhà.** Danh mục có 124 gợi ý, trong đó 15 món có công thức định lượng trong `src/kitchen.js`. Bấm **Cách nấu**, chọn 1–12 người, tích thứ đã có và chép những nguyên liệu còn thiếu. Đổi số người sẽ tính lại lượng cần mua và bỏ các dấu tích để bạn kiểm tra lại. Thời gian là ước tính cho hai phần. Kiểm tra nhãn gia vị nếu có dị ứng. Công thức tại nhà và khả năng một quán bán món đó là hai thông tin riêng.
 
 **Hỏi theo giá thực đơn.** Vào **Hỏi AI → Đọc thực đơn**, dán mỗi dòng một món kèm giá, chẳng hạn `Bún bò 45k` và `Trà tắc 12k`. Chọn **Đọc giá → Hỏi theo thực đơn này**. Hỏi “2 người 120k kèm nước” sẽ được 114.000đ. Nhắn “bỏ nước” để tính lại còn 90.000đ. Có thể đổi số người hoặc quỹ cho mỗi người. Trợ lý bỏ qua dòng thiếu giá, dò thành phần theo tên món, báo số tiền thiếu nếu vượt quỹ. Các yêu cầu trong cửa sổ này tách riêng với chat. Phiếu chỉ đổi khi bạn bấm **Áp dụng vào phiếu**.
 

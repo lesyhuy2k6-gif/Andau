@@ -67,6 +67,10 @@ export function chatWords(input) {
         word === 'k' && /\d\s*$/.test(str.slice(0, offset)) ? word : 'khong',
       )
       .replace(/\bhong (?=an|thich|muon|dung|uong)/g, 'khong ')
+      .replace(
+        /\bkhong (?:con |can )?(?:phai )?(?:tranh|kieng) hai san(?: nua)?\b/g,
+        'bo loc hai san',
+      )
       // A negative seafood preference must survive the later "không phải X"
       // correction rule. Otherwise it silently becomes a positive request.
       .replace(
