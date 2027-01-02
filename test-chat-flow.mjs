@@ -11,7 +11,7 @@ export async function checkFishConversation(page, shot) {
     await input.press('Enter')
     await last.getByText(text, { exact: true }).waitFor()
   }
-  const cards = last.locator('.idea-list a')
+  const cards = last.locator('.idea-pick')
   await page.click('.ask-ai')
   await chooseArea(page, '10 km')
   assert.match(await page.locator('.talk-area').innerText(), /Bảo tàng Hà Tĩnh[\s\S]*10 km/)
@@ -23,10 +23,8 @@ export async function checkFishConversation(page, shot) {
   ])
   assert.equal(await last.locator('.chat-choice, .inquiry, a[href^="tel:"]').count(), 0)
   assert.match(await last.locator('.bot-text').innerText(), /bún cá/i)
-  assert.match(
-    new URL(await cards.nth(1).getAttribute('href')).searchParams.get('query'),
-    /^Cá kho tộ gần Bảo tàng Hà Tĩnh/,
-  )
+  assert.equal(await last.locator('a').count(), 0)
+  assert.match(await cards.nth(1).getAttribute('aria-label'), /Tìm quán gần đây cho món Cá kho tộ/)
   assert(
     await page.evaluate(() =>
       [...document.querySelectorAll('.talk,.idea-list,.talk-next,.exchange')].every(
@@ -36,8 +34,8 @@ export async function checkFishConversation(page, shot) {
   )
   if (shot) await shot('fish')
   await click('Tìm quán bán bún cá')
-  await last.locator('.chat-map').waitFor()
-  assert.match(await last.locator('.chat-map').innerText(), /bún cá/)
+  assert.match(await last.locator('.bot-text').innerText(), /bún cá.+Bảo tàng Hà Tĩnh/)
+  assert.equal(await last.locator('a[href*="maps"]').count(), 0)
   await click('Gợi ý món khác')
   await last.getByText('Cá diêu hồng hấp gừng', { exact: true }).waitFor()
   await click('Trò chuyện mới')
@@ -51,7 +49,8 @@ export async function checkFishConversation(page, shot) {
   await send('món thứ 2 có gì?')
   assert.match(await last.locator('.bot-text').innerText(), /Cá kho tộ/)
   await send('ăn ở đâu?')
-  assert.match(await last.locator('.chat-map').innerText(), /cá kho tộ/)
+  assert.match(await last.locator('.bot-text').innerText(), /cá kho tộ/)
+  assert.equal(await last.locator('a[href*="maps"]').count(), 0)
   await click('Trò chuyện mới')
   await chooseArea(page, '10 km')
   await send('mon gi co ca a')

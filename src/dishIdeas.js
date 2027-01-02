@@ -204,7 +204,7 @@ export function dishIdeas({
         reply:
           'Mình chưa có thực đơn xác nhận quán phục vụ cả ' +
           names +
-          ' quanh mốc này. Bạn có thể tìm trên bản đồ hoặc xem gợi ý món trước.',
+          ' quanh mốc này. Bạn có thể xem gợi ý món trước.',
         search: names,
         empty: true,
         context: { ...next, items: [], leads: [], key: '' },
@@ -323,6 +323,7 @@ export function dishIdeas({
   const label = joinNames(wanted, either) || topicLabels[topic] || ''
   const state = {
     ...next,
+    soup: false,
     key: topic,
     items: [],
     leads: [],

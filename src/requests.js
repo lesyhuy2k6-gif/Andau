@@ -159,6 +159,21 @@ const labels = new Map([
   ['luon', 'lươn'],
 ])
 export const foodText = (key) => labels.get(key) || key
+// Only dishes identified in the venue data. A vegetarian restaurant, a
+// grill/hotpot place or a generic "món lươn" label is not evidence of soup.
+const soups = new Set([
+  'Phở',
+  'Phở gà',
+  'Phở bò',
+  'Bún bò',
+  'Bún bò Huế',
+  'Bún cá',
+  'Súp lươn',
+  'Cháo canh',
+  'Cháo canh Hà Tĩnh',
+  'Bánh canh Nam Phổ',
+])
+export const servesSoup = (f) => soups.has(f.name)
 export function explicitFood(s) {
   const pos = s
     .replace(

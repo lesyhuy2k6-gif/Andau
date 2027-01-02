@@ -1,7 +1,7 @@
 import Offline from './Offline'
 import { NoteEditor } from './Journal'
 import { reasons } from './requests.js'
-import { mapPin } from './maps.js'
+import { mapPin, venueMap } from './maps.js'
 import React, { useState, Suspense } from 'react'
 import {
   Phone,
@@ -187,7 +187,7 @@ function Actions({ f }) {
   const { phone } = contact(f)
   return (
     <div className="venue-actions shopRow">
-      <a {...ext} href={directions(f)} aria-label={'Mở Google Maps · ' + f.shop}>
+      <a {...ext} href={f.fromChat ? venueMap(f) : directions(f)} aria-label={'Mở Google Maps · ' + f.shop}>
         <Navigation size={16} />
         {live(f) ? 'Chỉ đường' : 'Mở Maps'}
       </a>

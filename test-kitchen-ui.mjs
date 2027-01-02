@@ -30,7 +30,7 @@ export async function checkKitchen(p, shot) {
   await send('món gì có cá á')
   const q = 'có cả thịt lợn và thịt bò thì sao'
   await send(q)
-  const all = last.locator('.idea-list a b')
+  const all = last.locator('.idea-pick b')
   assert.deepEqual(await all.allTextContents(), [
     'Bún bò giò heo',
     'Thịt viên bò heo sốt cà chua',
@@ -87,7 +87,8 @@ export async function checkKitchen(p, shot) {
   await send('món thứ nhất làm thế nào')
   assert.match(await card.innerText(), /Bún bò giò heo/)
   await send('ăn ở đâu?')
-  assert.match(await last.locator('.chat-map').innerText(), /bún bò giò heo/)
+  assert.match(await last.locator('.bot-text').innerText(), /bún bò giò heo/)
+  assert.equal(await last.locator('a[href*="maps"]').count(), 0)
   await click('Trò chuyện mới')
   await chooseArea(p)
   await send('nhà có trứng và cà chua nấu món gì trong 15 phút')

@@ -3,14 +3,13 @@ import {
   ChefHat,
   Clock,
   Copy,
-  MapPin,
+  Search,
   Minus,
   Plus,
   Sparkles,
   ThumbsDown,
   ThumbsUp,
 } from 'lucide-react'
-import { searchNearby } from './maps.js'
 import { groceries, recipeFor } from './kitchen.js'
 
 function CookingCard({ recipe, initial }) {
@@ -100,18 +99,18 @@ export default function DishReply({ turn, votes, onVote, send, busy, current }) 
   return (
     <div className="idea-list">
       <div className="idea-title">
-        {turn.split ? 'Gợi ý từng món riêng' : 'Tìm món trên Google Maps'}
+        {turn.split ? 'Gợi ý từng món riêng' : 'Gợi ý món ăn'} · Chưa xác nhận quán
       </div>
       {turn.ideas.map((dish, n) => {
         const vote = votes[dish.key]
         const recipe = recipeFor(dish.key)
         return (
           <div className="idea-row" key={dish.key}>
-            <a
-              href={searchNearby(dish.name, turn.center)}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={'Tìm ' + dish.name + ' trên Google Maps'}
+            <button
+              className="idea-pick"
+              disabled={busy}
+              onClick={() => send('Tìm quán bán ' + dish.name.toLowerCase())}
+              aria-label={'Tìm quán gần đây cho món ' + dish.name}
             >
               <span className="idea-number">{n + 1}</span>
               <span>
@@ -123,8 +122,10 @@ export default function DishReply({ turn, votes, onVote, send, busy, current }) 
                   </small>
                 )}
               </span>
-              <MapPin size={17} aria-hidden="true" />
-            </a>
+              <span className="idea-search">
+                <Search size={14} aria-hidden="true" /> Tìm quán
+              </span>
+            </button>
             <div className="idea-tools">
               {recipe && (
                 <button
@@ -168,7 +169,7 @@ export default function DishReply({ turn, votes, onVote, send, busy, current }) 
       <p aria-live="polite">
         {learned
           ? 'Gu món chỉ dùng trong cuộc trò chuyện này. Nhấn lại để bỏ chọn.'
-          : 'Đây là gợi ý món ăn. Thực đơn tùy từng quán.'}
+          : 'Chọn món để tìm quán trong khu vực bạn đã chọn.'}
       </p>
     </div>
   )

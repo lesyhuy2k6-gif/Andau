@@ -1,4 +1,5 @@
 import { chooseArea } from './test-area-flow.mjs'
+import { listings } from './src/data.js'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -58,15 +59,17 @@ try {
     await send('tôi muốn ăn món gì đó hải sản')
     assert.match(await last.locator('.bot-text').innerText(), /mực hấp gừng/i)
     assert.equal(await last.locator('.inquiry, a[href^="tel:"]').count(), 0)
-    const ideas = last.locator('.idea-list a')
+    const ideas = last.locator('.idea-pick')
     assert.equal(await ideas.count(), 3)
+    assert.equal(await last.locator('a').count(), 0)
     assert.match(
-      new URL(await ideas.nth(1).getAttribute('href')).searchParams.get('query'),
-      /Bún hải sản gần Vincom Plaza Hà Tĩnh/,
+      await ideas.nth(1).getAttribute('aria-label'),
+      /Tìm quán gần đây cho món Bún hải sản/,
     )
     await shot('seafood')
     await send('món thứ hai ăn ở đâu')
-    assert.match(await last.locator('.chat-map').innerText(), /bún hải sản/i)
+    assert.match(await last.locator('.bot-text').innerText(), /bún hải sản.+Vincom Plaza Hà Tĩnh/i)
+    assert.equal(await last.locator('a[href*="maps"]').count(), 0)
     await click('.talk-head button')
     await chooseArea(p)
     await send('goi y mon hai san')
@@ -82,11 +85,7 @@ try {
     assert.ok(!(await last.innerText()).includes('Bồng Lam Hải'))
     assert.equal(await last.locator('.chat-choice').count(), 0)
     assert.equal(await last.locator('.inquiry a').first().getAttribute('href'), 'tel:0983862215')
-    assert.ok(
-      new URL(await last.locator('.inquiry a').last().getAttribute('href')).searchParams
-        .get('query')
-        .includes('140 Hàm Nghi'),
-    )
+    assert.equal(await last.locator('.inquiry a[href*="maps"]').count(), 0)
     await shot('squid')
     await send('quán này đã đóng cửa rồi')
     await click('.report-chat')
@@ -94,8 +93,16 @@ try {
     assert.equal(await last.locator('.inquiry').count(), 0)
     await send('Tìm phở gà gần chợ Hà Tĩnh')
     assert.equal(await last.locator('.chat-choice').count(), 1)
+    const pin = listings[0].find((f) => f.name === 'Phở gà').point.join(',')
+    const checkPin = async (anchor) => {
+      const url = new URL(await anchor.getAttribute('href'))
+      assert.equal(url.origin, 'https://www.google.com')
+      assert.equal(url.searchParams.get('query'), pin)
+    }
+    await checkPin(last.locator('.chat-choice a[href*="maps"]'))
     await shot('soup')
     await click('.exchange:last-child .chat-choice button')
+    await checkPin(p.locator('.venue-detail .venue-actions a[href*="maps"]'))
     await shot('address')
     await click('.issue-box summary')
     await click('.issue-box button:nth-of-type(2)')

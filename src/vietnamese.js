@@ -37,7 +37,10 @@ export function chatWords(input) {
       .trim()
       .replace(/\ban xong (?:thi )?(?:nen )?(?=di dau|di choi|tham quan)/g, ' ')
       .replace(/^ca (?=(?:thit |bo (?:va|voi)|heo (?:va|voi)|ga (?:va|voi)|tom (?:va|voi)))/, '')
-      .replace(/\b(?:mon (?:gi|nao) (?:co |nhieu )?nuoc|nuoc dung nong)\b/g, 'mon nuoc')
+      .replace(
+        /\b(?:(?:mon(?: an)?(?: (?:gi|nao)(?: do)?)?|do an|an (?:cai )?gi(?: do)?|(quan(?: an)?|bun|pho|mi)(?= co )) (?:co |nhieu )?nuoc(?: leo| dung)?|nuoc dung nong|nuoc leo|do nuoc)\b(?! (?:ep|ngot|cham|mam|uong|dua|mia|loc|trai cay)\b)/g,
+        (_, food) => (food ? food + ' mon nuoc' : 'mon nuoc'),
+      )
       .replace(/\b(?:co |con )?mon (?:gi|nao) nua(?: khong)?\b/g, 'mon khac')
       .replace(/\b(?:mon gi|mon nao) (?:tu|tu nhung) nguyen lieu\b/g, 'mon gi lam tu')
       .replace(/\b(?:de nau|de lam|che bien nhanh|nau don gian|nau cap toc)\b/g, 'nau nhanh')
@@ -64,6 +67,12 @@ export function chatWords(input) {
         word === 'k' && /\d\s*$/.test(str.slice(0, offset)) ? word : 'khong',
       )
       .replace(/\bhong (?=an|thich|muon|dung|uong)/g, 'khong ')
+      // A negative seafood preference must survive the later "không phải X"
+      // correction rule. Otherwise it silently becomes a positive request.
+      .replace(
+        /\b(?:khong phai(?: la)?|khong can|khong muon|khong co|khong chua|khong dung|khong an|khong lay|khong thich|(?:ngoai |loai )?tru|tranh|kieng|di ung(?: voi)?)(?: cac)?(?: mon(?: an)?| do an| loai)?(?: co| chua| lam tu| tu)? hai san\b/g,
+        'tranh hai san',
+      )
       .replace(/\b(dc|dk)\b/g, 'duoc')
       .replace(
         /\b(?:lien quan den|duoc lam tu|su dung nguyen lieu|nguyen lieu chinh la)\b/g,
@@ -107,7 +116,7 @@ export function chatWords(input) {
         'bo qua do uong',
       )
       .replace(
-        /\b(?:khong phai|khong can) (?:la )?(?:mon )?(?:ca phe|ca|hai san|thit bo|bo|ga|tom|muc|tra sua|pho|bun|com)\b/g,
+        /\b(?:khong phai|khong can) (?:la )?(?:mon )?(?:ca phe|ca|thit bo|bo|ga|tom|muc|tra sua|pho|bun|com)\b/g,
         ' ',
       )
       .replace(
@@ -138,7 +147,6 @@ export function chatWords(input) {
       .replace(/\b(?:sdt|so dt|s d t|dien thoai quan|so lien lac)\b/g, 'sdt')
       .replace(/\b(?:ca ba sa|ca ba xa)\b/g, 'ca basa')
       .replace(/\b(?:dau phu|tau hu)\b/g, 'dau hu')
-      .replace(/\b(?:nuoc leo|mon co nuoc|do nuoc)\b/g, 'mon nuoc')
       .replace(/\b(?:gi cung (?:duoc|ok)|gi cung dc|tuy ban|mon nao cung duoc)\b/g, 'gi cung duoc')
       .replace(/\b(?:nen an gi|chon mon gi)\b/g, 'an gi')
       .replace(/\b(?:an cai nao cung duoc|an sao cung duoc)\b/g, 'an gi cung duoc')

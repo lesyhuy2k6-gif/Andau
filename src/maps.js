@@ -46,6 +46,9 @@ export const directions = (p) => {
   }
   return p.shop || p.type === 'shop' ? mapSearch(p) : route([p])
 }
+// A free-text match can land in another province. Chat only links to the
+// matched venue's pin (or a live Place ID already checked for this venue).
+export const venueMap = (p) => (validID(p) ? route([{ ...p, type: 'pin' }]) : mapPin(p))
 export function searchNearby(term, p) {
   const query = term + ' gần ' + label(p)
   return 'https://www.google.com/maps/search/?' + new URLSearchParams({ api: '1', query })

@@ -64,7 +64,11 @@ Vercel dùng cấu hình trong `vercel.json` để chạy `npm run build:pages` 
 
 Trong **Hỏi AI**, nhập “món gì có cá á”. Trợ lý gợi ý bún cá, cá kho tộ và cháo cá lóc nếu khẩu vị cho phép. Hỏi tiếp “món thứ hai có gì?” rồi “ăn ở đâu?” để tìm đúng cá kho tộ quanh mốc đang chọn. Muốn đổi cách nấu, thử “món hấp thôi”. Nút **Trò chuyện mới** giúp bắt đầu lại.
 
-Bạn cũng có thể thử “Tôi muốn ăn món gì đó hải sản”. Bạn có thể chọn một món để tìm trên Google Maps, hỏi tiếp “Món thứ hai có gì?”, “Không ăn tôm” hoặc chọn **Gợi ý món khác**. Chọn **Tìm quán hải sản** để tra địa chỉ quanh mốc hiện tại. Các gợi ý món ăn dựa trên cách chế biến thường gặp. Hãy kiểm tra thực đơn, giá và thành phần với quán, đặc biệt khi có dị ứng.
+Bạn cũng có thể thử “Tôi muốn ăn món gì đó hải sản”. Bạn có thể chọn **Tìm quán** bên cạnh tên món để tra trong khu vực và bán kính đã chọn, hỏi tiếp “Món thứ hai có gì?”, “Không ăn tôm” hoặc chọn **Gợi ý món khác**. Chọn **Tìm quán hải sản** để tra địa chỉ quanh mốc hiện tại.
+
+Thử hỏi “Tôi muốn ăn món nào có nước nhưng không phải hải sản”. Trợ lý sẽ giữ điều kiện tránh hải sản khi bạn hỏi “Quán khác” hoặc đổi bán kính. Nếu chưa xác nhận được quán phù hợp, trợ lý sẽ báo rõ. Thẻ **Chỉ để gọi hỏi** là thông tin liên hệ, chưa xác nhận quán bán món. Chỉ thẻ kết quả có địa điểm cụ thể mới có nút bản đồ. Nút này mở ghim tham khảo hoặc mã địa điểm đã đối chiếu.
+
+Các gợi ý món ăn dựa trên cách chế biến thường gặp. Hãy kiểm tra thực đơn, giá và thành phần với quán, đặc biệt khi có dị ứng.
 
 1. **Hẹn ở giữa** trên trang chủ. Chọn từ hai đến bốn mốc và phương tiện. Thử người thứ nhất đi xe máy từ Bảo tàng Hà Tĩnh, người thứ hai đi bộ từ Sân vận động Hà Tĩnh. Chế độ Công bằng giảm thời gian của người đi lâu nhất. Chế độ Tổng thời gian ưu tiên tổng số phút thấp nhất. Giá thấp so theo giá cao nhất một phần. Có thể giới hạn thời gian, giá, mục đích và tình trạng trong giờ mở cửa. Tính trên toàn khu vực theo khẩu vị hiện tại, không giới hạn ở bán kính trang chủ.
 2. Chọn một trong ba quán để xem các tuyến, dự trù và sơ đồ. Mở **Bình chọn trên máy này** rồi chuyền điện thoại cho nhóm. Mỗi người một phiếu, có thể sửa hoặc bỏ chọn. Khi bằng phiếu, nhóm tự quyết. Đổi thành viên, đổi danh sách quán hoặc đóng công cụ sẽ đặt lại phiếu. Không có đồng bộ giữa điện thoại. Phiếu và mốc bạn bè không lưu vào sổ tay. Liên kết Maps cá nhân gửi mốc tương ứng và quán cho Google. Lời rủ không kèm các mốc xuất phát.

@@ -505,7 +505,6 @@ dialog.talk {
 .inquiry .ask-label,
 .inquiry > div,
 .inquiry a,
-.chat-map,
 .report-chat {
   display: flex;
   align-items: center;
@@ -532,7 +531,6 @@ dialog.talk {
   flex-wrap: wrap;
 }
 .inquiry a,
-.chat-map,
 .report-chat {
   padding: 10px 12px;
   font-size: 13px;
@@ -542,10 +540,6 @@ dialog.talk {
   background: #e5f5ed;
   text-decoration: none;
   justify-content: center;
-}
-.inquiry a + a {
-  color: #bb410e;
-  background: #fff1e9;
 }
 .inquiry small,
 .source-hint {
@@ -566,7 +560,6 @@ dialog.talk {
   display: block;
   padding: 10px 0;
 }
-.chat-map,
 .report-chat {
   margin-top: 10px;
   border: 1px solid #d1e4dc;
@@ -574,8 +567,14 @@ dialog.talk {
   width: 100%;
   overflow-wrap: anywhere;
 }
-.chat-map svg {
-  flex-shrink: 0;
+.inquiry-question {
+  padding: 9px 12px;
+  margin: 0 0 12px;
+  border-left: 3px solid #d4e8dd;
+  background: #f3f9f6;
+  color: #245549;
+  font-size: 13px;
+  line-height: 1.6;
 }
 @media (max-width: 425px) {
   .chat-choice img,
@@ -601,18 +600,27 @@ dialog.talk {
   font-size: 13px;
   font-weight: 600;
 }
-.idea-list a {
+.talk .idea-pick {
   display: grid;
-  grid-template-columns: 26px minmax(0, 1fr) 18px;
+  width: 100%;
+  text-align: left;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
   gap: 10px;
   align-items: center;
-  padding: 11px 0;
+  padding: 10px 0 5px;
   color: #145c4c;
   text-decoration: none;
 }
-.idea-list a:hover b,
-.idea-list a:focus-visible b {
+.idea-pick:hover b,
+.idea-pick:focus-visible b {
   text-decoration: underline;
+}
+.idea-search {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  font-size: 12px;
 }
 .idea-number {
   display: grid;
@@ -665,9 +673,6 @@ dialog.talk {
 }
 .idea-row {
   padding-bottom: 8px;
-}
-.idea-row a {
-  padding: 10px 0 5px;
 }
 .idea-tools {
   display: flex;

@@ -3,7 +3,7 @@ import { hasServer } from './hosting.js'
 import { FindArea, MealStart } from './ChatStart.jsx'
 import { reasons } from './requests.js'
 import { live } from './facts.js'
-import { mapSearch, searchNearby } from './maps.js'
+import { route, venueMap } from './maps.js'
 import { foodImage, cities } from './data.js'
 import React, { useEffect, useRef, useState } from 'react'
 import {
@@ -24,7 +24,6 @@ import {
 } from 'lucide-react'
 import { suggest } from './dialogue.js'
 import { km, price, normalize } from './data.js'
-import { directions, route } from './maps.js'
 import { contact } from './assistant.js'
 import './chat.css'
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition
@@ -61,10 +60,10 @@ function Choice({ food: f, open }) {
         </a>
       )}
       <a
-        aria-label={'Tra Google Maps · ' + f.shop}
+        aria-label={'Xem ghim trên Google Maps · ' + f.shop}
         target="_blank"
         rel="noreferrer"
-        href={directions(f)}
+        href={venueMap(f)}
       >
         <Navigation size={17} />
       </a>
@@ -77,20 +76,24 @@ function Inquiry({ f, report }) {
     <div className="inquiry">
       <div className="ask-label">
         <Phone size={15} />
-        Gọi hỏi trước · Chưa rõ thực đơn
+        {f.inquiryOnly
+          ? 'Chỉ để gọi hỏi · Chưa xác nhận món nước'
+          : 'Gọi hỏi trước · Chưa rõ thực đơn'}
       </div>
       <b>{f.shop}</b>
       <span>
         {f.address}, {cities[f.city]} · {km(f.d)}
       </span>
+      {f.inquiryOnly && (
+        <p className="inquiry-question">
+          “Quán có bún nấm nấu bằng nước rau củ không ạ? Nước dùng có nước mắm, tôm khô hay hải sản
+          nào khác không?”
+        </p>
+      )}
       <div>
         <a href={'tel:' + f.phone}>
           <Phone size={15} />
           {f.phone}
-        </a>
-        <a href={mapSearch(f)} target="_blank" rel="noreferrer">
-          <Navigation size={15} />
-          Tra Maps
         </a>
       </div>
       <small>Số từ {f.telSource} · Chưa xác nhận còn hoạt động</small>
@@ -601,17 +604,6 @@ export default function Chat({
                           .map((f) => (
                             <Inquiry key={f.key} f={f} report={report} />
                           ))}
-                        {t.search && (
-                          <a
-                            className="chat-map"
-                            target="_blank"
-                            rel="noreferrer"
-                            href={searchNearby(t.search, t.center)}
-                          >
-                            <MapPin size={16} />
-                            Tìm “{t.search}” quanh đây trên Maps
-                          </a>
-                        )}
                         {t.items
                           .filter((f) => !prefs.issues?.[f.key])
                           .map((f) => (
@@ -634,7 +626,10 @@ export default function Chat({
                           !prefs.issues?.[t.items[0].key] && (
                             <a
                               className="two-stop"
-                              href={route([t.center, t.items[0]], 'walking')}
+                              href={route(
+                                [t.center, t.items[0]].map((p) => ({ ...p, type: 'pin' })),
+                                'walking',
+                              )}
                               target="_blank"
                               rel="noreferrer"
                             >
