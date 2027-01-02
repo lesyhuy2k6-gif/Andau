@@ -1,4 +1,4 @@
-import { chatWords, ingredientWords, selection, budget as costOf } from './vietnamese.js'
+import { chatWords, ingredientWords, selection, chatBudget } from './vietnamese.js'
 import { byName, topicLabels } from './dishCatalog.js'
 import { dishIdeas } from './dishIdeas.js'
 import { explicitFood, directMatch, foodText, askFirst, reportIntent } from './requests.js'
@@ -135,13 +135,7 @@ export function suggest(text, context, place, radius, prefs) {
       items: [],
       blocked: true,
     }
-  const group = s
-    .replace(/\b(moi|tren) (mot|1) nguoi\b/g, 'moi nguoi')
-    .match(/\b(1[0-2]|[1-9]|mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi) (?:nguoi|dua|khach|ban)\b/)
-  const people = group
-    ? Number(group[1]) ||
-      ['', 'mot', 'hai', 'ba', 'bon', 'nam', 'sau', 'bay', 'tam', 'chin', 'muoi'].indexOf(group[1])
-    : context.people || 1
+  const { group, people, amount, perHead } = chatBudget(text, context, s)
   const car = /\b(cho (de|dau|gui) xe|bai (do|dau|giu|gui) xe|do xe|parking)\b/.test(s)
   const park = /\b(bo qua|khong can|bo) (cho |bai )?(de |do |dau |gui )?xe\b/.test(s)
     ? false
@@ -158,11 +152,6 @@ export function suggest(text, context, place, radius, prefs) {
       : s.includes('xe may')
         ? 'two-wheeler'
         : context.mode || 'two-wheeler'
-  const perHead = costOf(text)
-    ? /\b(moi (?:1 |mot )?nguoi|mot nguoi|1 nguoi|tren nguoi|nguoi mot|moi suat|moi phan)\b/.test(
-        s,
-      ) || /\/\s*(nguoi|suat|ban|phan)/.test(normalize(text))
-    : !!context.perHead
   const activeOnly = /bo loc hoat dong|khong can xac nhan/.test(s)
     ? false
     : /\b(con hoat dong|con kinh doanh|con ban khong|da xac minh|dang hoat dong|con ton tai|van hoat dong)\b/.test(
@@ -328,7 +317,7 @@ export function suggest(text, context, place, radius, prefs) {
   const veg = parse.veg || (!!context.veg && !s.includes('khong chay'))
   const max = /\b(bo gioi han gia|khong gioi han|gia nao cung duoc)\b/.test(s)
     ? 0
-    : costOf(text) || context.max || 0
+    : amount || context.max || 0
   const plan = {
     avoid: [...new Set([...prefs.avoid, ...avoid])],
     veg: !!(prefs.veg || veg),
@@ -538,7 +527,7 @@ export function suggest(text, context, place, radius, prefs) {
     positive,
     raw: parse.remaining.trim(),
     hasLocation: !!(found || r || center !== place),
-    hasBudget: !!costOf(text),
+    hasBudget: !!amount,
     explicit,
     context: restore ? { ...context, ...context.returnTo } : context,
     plan,
@@ -567,7 +556,7 @@ export function suggest(text, context, place, radius, prefs) {
     !explicit &&
     center === place &&
     !r &&
-    !costOf(text) &&
+    !amount &&
     !parse.avoid.length &&
     !car &&
     !h &&
@@ -732,7 +721,7 @@ export function suggest(text, context, place, radius, prefs) {
     previous.length &&
     center === place &&
     !r &&
-    !costOf(text) &&
+    !amount &&
     !wantsOther
   ) {
     const f = ordinal ? previous[index] : same || previous[0]
@@ -807,7 +796,7 @@ export function suggest(text, context, place, radius, prefs) {
     !ingredient &&
     !r &&
     !parse.avoid.length &&
-    !costOf(text) &&
+    !amount &&
     !lookingBack &&
     !group &&
     !car &&

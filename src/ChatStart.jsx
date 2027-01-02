@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { cities, normalize } from './data.js'
 import { useLocation } from './useLocation.js'
+import { chatBudget } from './vietnamese.js'
 import './chat-start.css'
 
 function Step({ number }) {
@@ -129,9 +130,11 @@ export function FindArea({
   )
 }
 
+const groupBudget = 'Dưới 50k'
+const personalBudget = 'Dưới 50k/người'
 const prompts = [
   ['Chọn kiểu ăn uống', ['Đặc sản', 'Ăn trưa', 'Món chay', 'Cà phê']],
-  ['Điều gì quan trọng với bạn?', ['Dưới 50k', 'Gần nhất', 'Không cay', '2 người']],
+  ['Điều gì quan trọng với bạn?', [groupBudget, 'Gần nhất', 'Không cay', '2 người']],
 ]
 export function MealStart({ draft, write, send, menu, disabled }) {
   // Treat each chip as a removable phrase. Never replace a typed question.
@@ -140,6 +143,26 @@ export function MealStart({ draft, write, send, menu, disabled }) {
     .map((s) => s.trim())
     .filter(Boolean)
   const has = (q) => parts.some((s) => normalize(s) === normalize(q))
+  const perPerson = has(personalBudget)
+  const budget = perPerson ? personalBudget : groupBudget
+  const { amount, people, perHead, total, group } = chatBudget(draft)
+  const replacement = perPerson ? groupBudget : personalBudget
+  const amended = parts
+    .map((s) => (normalize(s) === normalize(budget) ? replacement : s))
+    .join(', ')
+  const canChange = amount === 50 && has(budget) && perHead === perPerson && amended.length <= 500
+  function disabledChoice(q) {
+    if (q === groupBudget && amount && !has(budget)) return true
+    if (q === '2 người' && group && !has(q)) return true
+    return disabled
+  }
+  function toggle(q) {
+    const phrase = q === groupBudget ? budget : q
+    const next = has(phrase)
+      ? parts.filter((s) => normalize(s) !== normalize(phrase))
+      : [...parts, phrase]
+    if (next.join(', ').length <= 500) write(next.join(', '))
+  }
   const sample = 'Gợi ý món ngon gần đây'
   return (
     <section className="meal-start" aria-labelledby="meal-title">
@@ -154,25 +177,35 @@ export function MealStart({ draft, write, send, menu, disabled }) {
           {choices.map((q) => (
             <button
               key={q}
-              disabled={disabled}
-              aria-pressed={has(q)}
-              onClick={() => {
-                const next = has(q)
-                  ? parts.filter((s) => normalize(s) !== normalize(q))
-                  : [...parts, q]
-                if (next.join(', ').length <= 500) write(next.join(', '))
-              }}
+              disabled={disabledChoice(q)}
+              aria-pressed={has(q === groupBudget ? budget : q)}
+              onClick={() => toggle(q)}
             >
-              {has(q) && <Check size={14} />}
+              {has(q === groupBudget ? budget : q) && <Check size={14} />}
               {q}
             </button>
           ))}
         </div>
       ))}
-      <p className="meal-example">
-        Ví dụ “2 người, thích phở bò, không ăn cay, tổng 120k”. Bạn có thể hỏi tiếp “quán nào gần
-        hơn?”
-      </p>
+      {amount > 0 && people > 1 ? (
+        <div className="meal-budget">
+          <b aria-live="polite">
+            Tối đa {total}k cho {people} người
+          </b>
+          {canChange ? (
+            <button disabled={disabled} onClick={() => write(amended)}>
+              {perPerson ? 'Đổi sang 50k cả nhóm' : 'Đổi sang 50k mỗi người'}
+            </button>
+          ) : (
+            <span>{perHead ? amount + 'k mỗi người' : 'Quỹ cả nhóm'}</span>
+          )}
+        </div>
+      ) : (
+        <p className="meal-example">
+          Ví dụ “2 người, thích phở bò, không ăn cay, tổng 120k”. Bạn có thể hỏi tiếp “quán nào gần
+          hơn?”
+        </p>
+      )}
       <button
         className="step-action"
         onClick={() => send(draft.trim() || sample)}

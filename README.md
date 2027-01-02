@@ -8,11 +8,15 @@ Web tiếng Việt bằng React, Vite và Leaflet. Dữ liệu lưu sẵn gồm 
 
 ## Lần đầu sử dụng
 
+[Mở thẳng Hỏi AI](https://andauhuyoi.vercel.app/#hoi-ai) · [Gửi bạn bè hướng dẫn chọn món](https://andauhuyoi.vercel.app/#huong-dan)
+
+Trên web công khai, bấm **Chép link hướng dẫn** ở cuối bảng hướng dẫn. Link này không chứa vị trí, tùy chọn hay nội dung trò chuyện. Có thể dùng hai đuôi `#hoi-ai` và `#huong-dan` trên cả GitHub Pages.
+
 ĂnĐâu giúp bạn chọn món, so sánh quán và hẹn gặp nhau. Khi đã chọn được quán, bạn có thể gọi hoặc mở chỉ đường. Web chưa nhận đặt món hay giao hàng.
 
 1. Chọn **Hỏi AI chọn món** ở lời chào, hoặc **Hỏi AI** khi đang xem danh sách. Nếu đã biết tên món, gõ thẳng vào **Ăn gì?** và bấm **Tìm kiếm**.
 2. Chọn **Vị trí của tôi** để xin quyền định vị, hoặc chọn một mốc, tìm địa điểm hay ghim bản đồ. Chọn bán kính từ **500 m** đến **20 km**, rồi bấm **Tiếp tục**. Mốc trên trang Khám phá chỉ là một lựa chọn. Khoảng cách tính theo đường thẳng.
-3. Chạm **Ăn trưa**, **Dưới 50k**, **Không cay** rồi **Xem gợi ý**, hoặc viết câu của riêng bạn. Giá mặc định cho cả nhóm, có thể ghi “50k mỗi người”. Thử **So sánh giá** khi có nhiều quán.
+3. Chạm **Ăn trưa**, **Dưới 50k**, **Không cay** rồi **Xem gợi ý**, hoặc viết câu của riêng bạn. Giá mặc định cho cả nhóm. Chọn thêm **2 người** để xem tổng quỹ, nhấn **Đổi sang 50k mỗi người** để tính cho từng phần. Nếu gõ “ba người, 60k/người”, bạn sẽ thấy tổng quỹ 180k trước khi gửi. Thử **So sánh giá** khi có nhiều quán.
 4. Chạm tên nơi hoặc bán kính phía trên chat để thay đổi. Nếu đã có kết quả, bấm **Tìm quanh đây** để tìm lại với tiêu chí cũ. Đóng rồi mở lại trợ lý trên cùng trang để tiếp tục. **Trò chuyện mới** hỏi lại từ đầu.
 
 **Xem hướng dẫn** mở các lối tắt như **Mỗi người ở một nơi** để so đường đi, **Muốn ăn rồi đi cà phê** để ghép bữa theo quỹ chung và **Đang cầm thực đơn** để tính tiền. Có thể bỏ qua lời chào bằng nút × và mở lại **Cách dùng ĂnĐâu** dưới tiêu đề. Trình duyệt lưu trạng thái đã xem lời chào. Lựa chọn vị trí, bán kính và hội thoại của trợ lý chỉ dùng trong trang hiện tại.

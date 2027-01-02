@@ -88,7 +88,7 @@
   margin: 0 0 14px;
   line-height: 1.55;
 }
-.guide-modal .dialog-content > p:last-child {
+.guide-modal .dialog-content > p:last-of-type {
   margin: 17px 0 0;
   font-size: 12px;
 }
@@ -184,4 +184,27 @@
   .first-visit {
     padding-inline: 11px;
   }
+}
+
+.share-guide {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-size: 12px;
+  color: #12634e;
+}
+.share-guide button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: #eff8f3;
+}
+.share-guide span {
+  user-select: all;
+  overflow-wrap: anywhere;
 }

@@ -514,6 +514,22 @@ function App({ initialTab = 0, initialPlace = locations[0][0] }) {
   const [requestId, trigger] = useState(0)
   const [modal, show] = useState(null)
   useEffect(() => {
+    // Direct entry from a shared link. Only open a screen, never send a message or request GPS.
+    function shortcut() {
+      if (location.hash === '#hoi-ai') openChat()
+      else if (location.hash === '#huong-dan') {
+        setActiveChat(false)
+        show('guide')
+      } else return
+      try {
+        history.replaceState(null, '', location.pathname + location.search)
+      } catch {}
+    }
+    shortcut()
+    window.addEventListener('hashchange', shortcut)
+    return () => window.removeEventListener('hashchange', shortcut)
+  }, [])
+  useEffect(() => {
     if (remember && modal?.key) setRecent((list) => recentKeys(list, modal.key))
   }, [modal?.key, remember])
   const [toast, notify] = useState('')

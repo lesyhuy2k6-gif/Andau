@@ -4,7 +4,7 @@ import { interpret, excludes } from './src/assistant.js'
 import { suggest } from './src/dialogue.js'
 import { explicitFood, directMatch } from './src/requests.js'
 import { catalog, byName, topicLabels } from './src/dishCatalog.js'
-import { budget, chatWords, selection } from './src/vietnamese.js'
+import { budget, chatWords, selection, chatBudget } from './src/vietnamese.js'
 
 const museum = locations[0][0]
 assert.equal(museum.name, 'Bảo tàng Hà Tĩnh')
@@ -306,6 +306,19 @@ assert.equal(selection(chatWords('món thứ hai')), 2)
 assert.equal(budget('50.000đ'), 50)
 assert.equal(budget('1,5 triệu'), 1500)
 assert.equal(budget('10 km'), 0)
+for (const [q, people, total] of [
+  ['3 người, 150k', 3, 150],
+  ['ba người, 60k/người', 3, 180],
+  ['12 người, 1,5 triệu', 12, 1500],
+  ['đi 2 người, 50k mỗi người', 2, 100],
+  ['2 người, đi bộ 500 m', 2, 0],
+  ['4 đứa, 50.000đ', 4, 50],
+]) {
+  const parsed = chatBudget(q)
+  assert.equal(parsed.people, people, q)
+  assert.equal(parsed.total, total, q)
+}
+assert.equal(chatBudget('rẻ hơn', { people: 3, perHead: true }).perHead, true)
 const group = ask('ăn trưa cho 3 người giá 50k/người')
 assert.equal(group.context.people, 3)
 assert.equal(group.context.perHead, true)

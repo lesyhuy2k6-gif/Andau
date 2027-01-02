@@ -9,9 +9,11 @@ import {
   X,
   Heart,
   CircleHelp,
+  Copy,
 } from 'lucide-react'
 import { mediaUrl } from './hosting.js'
 import './start-guide.css'
+import { publicBase } from './invite.js'
 
 export function GuideButton({ show }) {
   return (
@@ -97,6 +99,30 @@ const paths = [
   ],
 ]
 
+function ShareGuide() {
+  const [status, setStatus] = useState('')
+  const base = publicBase(location)
+  if (!base) return null
+  const url = base + '#huong-dan'
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url)
+      setStatus('Đã chép link hướng dẫn.')
+    } catch {
+      setStatus(url)
+    }
+  }
+  return (
+    <div className="share-guide">
+      <button onClick={copy}>
+        <Copy size={15} />
+        Chép link hướng dẫn
+      </button>
+      <span role="status">{status}</span>
+    </div>
+  )
+}
+
 export function Guide({ Modal, close, open }) {
   return (
     <Modal title="Cách dùng ĂnĐâu" cls="guide-modal" close={close}>
@@ -120,6 +146,7 @@ export function Guide({ Modal, close, open }) {
         Chốt được quán, bạn có thể gọi trước hoặc mở chỉ đường. ĂnĐâu chưa nhận đơn giao hàng. Giá
         và giờ mở cửa cần được xác nhận với quán.
       </p>
+      <ShareGuide />
     </Modal>
   )
 }

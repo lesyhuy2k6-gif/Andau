@@ -194,3 +194,22 @@ export function budget(text) {
   if (!value) return 0
   return Math.round(Number(value[1].replace(',', '.')) * (value[2].startsWith('tr') ? 1000 : 1))
 }
+
+// Preview and search must agree on group size and whether the price is per person.
+// Amounts are in thousands of đồng. The raw amount stays zero on a follow-up without a new price.
+export function chatBudget(text, context = {}, s = chatWords(text)) {
+  const group = s
+    .replace(/\b(moi|tren) (mot|1) nguoi\b/g, 'moi nguoi')
+    .match(/\b(1[0-2]|[1-9]|mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi) (?:nguoi|dua|khach|ban)\b/)
+  const people = group
+    ? Number(group[1]) ||
+      ['', 'mot', 'hai', 'ba', 'bon', 'nam', 'sau', 'bay', 'tam', 'chin', 'muoi'].indexOf(group[1])
+    : context.people || 1
+  const amount = budget(text)
+  const perHead = amount
+    ? /\b(moi (?:1 |mot )?nguoi|mot nguoi|1 nguoi|tren nguoi|nguoi mot|moi suat|moi phan)\b/.test(
+        s,
+      ) || /\/\s*(nguoi|suat|ban|phan)/.test(normalize(text))
+    : !!context.perHead
+  return { group: !!group, people, amount, perHead, total: amount * (perHead ? people : 1) }
+}

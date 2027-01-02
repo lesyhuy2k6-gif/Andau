@@ -156,6 +156,51 @@ async function checkPosition(page) {
   assert.equal(await page.evaluate(() => window.calls), 0)
 }
 
+export async function checkShortcuts(page, base, shot) {
+  await page.goto(base + '#huong-dan')
+  await page.waitForSelector('dialog.guide-modal')
+  // Do not include the user's search, location, or draft in a shared link.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (text) => {
+          window.copiedGuide = text
+        },
+      },
+    })
+  })
+  await page.locator('.share-guide button').click()
+  await page.waitForFunction(() => window.copiedGuide)
+  assert.equal(await page.evaluate(() => window.copiedGuide), base + '#huong-dan')
+  await page.keyboard.press('Escape')
+  await page.goto(base + '#hoi-ai')
+  await page.waitForSelector('.area-start')
+  assert.equal(await page.locator('.area-start [aria-pressed=true]').count(), 0)
+  await page.click('.start-current')
+  await page.locator('.start-radii').getByText('3 km', { exact: true }).click()
+  await page.click('.step-action')
+  const field = page.getByLabel('Câu hỏi của bạn')
+  await field.fill('ăn trưa, ba người, 60k/người')
+  assert.match(await page.locator('.meal-budget').innerText(), /180k cho 3 người/)
+  await field.fill('')
+  const click = (name) => page.locator('.talk').getByRole('button', { name, exact: true }).click()
+  for (const q of ['Ăn trưa', 'Dưới 50k', '2 người']) await click(q)
+  const budget = page.locator('.meal-budget')
+  assert.match(await budget.innerText(), /50k cho 2 người/)
+  await click('Đổi sang 50k mỗi người')
+  assert.match(await field.inputValue(), /50k\/người/)
+  assert.match(await budget.innerText(), /100k cho 2 người/)
+  if (shot) await shot('budget')
+  await click('Đổi sang 50k cả nhóm')
+  assert.match(await budget.innerText(), /50k cho 2 người/)
+  await click('Đổi sang 50k mỗi người')
+  await click('Xem gợi ý')
+  await page.waitForSelector('.talk-tags')
+  assert.match(await page.locator('.talk-tags').last().innerText(), /2 người.*50k mỗi người/)
+  await page.keyboard.press('Escape')
+}
+
 if (process.argv[1]?.endsWith('test-start-ui.mjs')) {
   const b = await chromium.launch({
     executablePath: process.env.CHROME_PATH || '/usr/bin/chromium',
@@ -198,10 +243,19 @@ if (process.argv[1]?.endsWith('test-start-ui.mjs')) {
           })
       })
       await checkPosition(page)
+      await page.keyboard.press('Escape')
+      await checkShortcuts(page, 'https://andau.test/', async (name) => {
+        if (process.env.SHOTS)
+          await page.screenshot({
+            path: process.env.SHOTS + name + width + '.png',
+            animations: 'disabled',
+          })
+      })
+      assert.equal(await page.evaluate(() => window.calls), 0)
       assert.deepEqual(errors, [])
       console.log(
         width,
-        'guide, consent, landmark, radius, meal constraints, GPS denied/late/success, pin, new chat and reload OK',
+        'guide, consent, landmark, radius, meal constraints, GPS denied/late/success, pin, new chat, shared links and group budget OK',
       )
       await page.close()
     }
